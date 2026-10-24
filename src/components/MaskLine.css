@@ -1,0 +1,23 @@
+/* Mask reveal. The wrapper is the invisible edge; the extra padding (cancelled by negative margin) keeps
+   descenders and tight letter-spacing from being clipped without moving the layout. */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0.12em 0.16em;
+  margin: -0.06em -0.12em -0.16em;
+}
+.mask-line > .mask-in { display: block; will-change: transform; }
+.mask-line--inline { display: inline-block; vertical-align: top; }
+.mask-line--inline > .mask-in { display: inline-block; }
+
+/* Hero headline: each word rises out of its own mask (same effect, word by word). */
+.hero-text h1 .hero-word {
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.06em 0.12em 0.16em 0;
+  margin: -0.06em -0.12em -0.16em 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-line > .mask-in { transform: none !important; }
+}

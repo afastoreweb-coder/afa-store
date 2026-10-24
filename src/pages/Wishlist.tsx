@@ -1,0 +1,37 @@
+import { Link } from 'react-router-dom'
+import ProductGrid from '../components/ProductGrid'
+import { useAuth } from '../context/AuthContext'
+import { allProducts } from '../data/products'
+import { useWishlist } from '../lib/wishlist'
+
+export default function Wishlist() {
+  const { user } = useAuth()
+  const { ids } = useWishlist(user?.id ?? null)
+  const saved = allProducts.filter((p) => ids.includes(p.id))
+
+  return (
+    <main className="cat-page">
+      <header className="cat-head">
+        <h1>Wishlist</h1>
+        <p>Products you have saved.</p>
+      </header>
+      {!user ? (
+        <div className="cat-empty">
+          <p>Log in to save products and see them here.</p>
+          <Link to="/login" className="primary-btn">
+            Log in
+          </Link>
+        </div>
+      ) : saved.length === 0 ? (
+        <div className="cat-empty">
+          <p>Your wishlist is empty. Tap the heart on a product to save it.</p>
+          <Link to="/iphones" className="secondary-btn">
+            Browse iPhones
+          </Link>
+        </div>
+      ) : (
+        <ProductGrid products={saved} returnTo="/wishlist" />
+      )}
+    </main>
+  )
+}

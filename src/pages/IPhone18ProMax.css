@@ -1,0 +1,248 @@
+/* =========================================================
+   iPhone 18 Pro Max page.
+   1) full-screen clean video (always dark)   2) centred product presentation (follows the site theme)
+   Everything is scoped to .pm or .navbar--cinematic, so no other page changes.
+========================================================= */
+
+.pm {
+  --pm-bg: #0a0a0a;
+  --pm-t1: #ffffff;                 /* "iPhone 18" */
+  --pm-t2a: #ffffff;                /* "Pro Max" gradient, top -> bottom */
+  --pm-t2b: #9ea2aa;
+  --pm-headline: #ffffff;
+  --pm-desc: #b4b7be;
+  --pm-g1: rgba(var(--ac-rgb), 0.45);   /* glow under the phone: core / halo / light line */
+  --pm-g2: rgba(var(--ac-rgb), 0.18);
+  --pm-g3: rgba(var(--ac-rgb), 0.8);
+  --pm-ray: rgba(var(--ac-rgb), 0.5);
+  --pm-pad: clamp(22px, 4.6vw, 64px);
+  background: var(--pm-bg);
+  color: var(--pm-headline);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+/* Light mode: white background for the second section and everything after it */
+:root[data-theme='light'] .pm {
+  --pm-bg: #f1f2f4;
+  --pm-t1: #050607;
+  --pm-t2a: #a8adb8;
+  --pm-t2b: #333844;
+  --pm-headline: #0b0c0e;
+  --pm-desc: #5a5f69;
+  --pm-g1: rgba(var(--ac-rgb), 0.3);
+  --pm-g2: rgba(var(--ac-rgb), 0.14);
+  --pm-g3: rgba(var(--ac-rgb), 0.8);
+  --pm-ray: rgba(var(--ac-rgb), 0.4);
+}
+
+/* ---------- 1. Video: nothing on top of it ---------- */
+.pm-hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 420px;
+  overflow: hidden;
+  background: #000; /* stays dark in both themes, also if the video fails to load */
+}
+.pm-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0; transition: opacity 0.5s ease;
+}
+.pm-video.is-ready { opacity: 1; }
+
+/* ---------- 2. One screen: text on top, phone below (same layout as the reference designs) ---------- */
+.pm-intro {
+  position: relative;
+  box-sizing: border-box;
+  height: 100svh; min-height: 0;                 /* exactly one screen, never taller */
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center;
+  padding: clamp(8px, 16svh, 230px) 0 0;
+  overflow: hidden;
+  background: var(--pm-bg);
+  transition: background 0.25s ease;
+}
+/* Light mode: white at the top, softly turning into the pale blue-white of the light product photo */
+:root[data-theme='light'] .pm-intro {
+  background:
+    radial-gradient(60% 26% at 50% 80%, rgba(var(--ac-rgb), 0.08), transparent 75%),
+    linear-gradient(180deg, #f1f2f4 0%, #f1f2f4 34%, #eceef1 62%, #f1f2f4 100%);
+}
+.pm-intro-copy {
+  flex: 0 0 auto; box-sizing: border-box;
+  width: 100%; max-width: 1100px;
+  padding: 0 var(--pm-pad);
+  display: flex; flex-direction: column; align-items: center;
+  position: relative; z-index: 2;
+}
+.pm-title {
+  margin: 0;
+  font-size: clamp(28px, min(8.2vw, 12.5svh), 156px);     /* scales with both width and height */
+  font-weight: 800; letter-spacing: -0.052em; line-height: 0.98;
+}
+/* each line is a mask: the text slides up out of it */
+.pm-line { display: block; overflow: hidden; padding: 0.04em 0.06em 0.1em; margin: -0.04em -0.06em -0.1em; }
+.pm-line > span { display: block; will-change: transform; }
+.pm-line--1 > span { color: var(--pm-t1); }
+.pm-line--2 > span {
+  /* silver gradient + a slow light sheen that sweeps across "Pro Max" */
+  background:
+    linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.75) 50%, transparent 58%) 150% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, var(--pm-t2a) 15%, var(--pm-t2b) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: pm-sheen 8s ease-in-out 2.6s infinite;
+}
+@keyframes pm-sheen {
+  0%   { background-position: 150% 0, 0 0; }
+  38%  { background-position: -50% 0, 0 0; }
+  100% { background-position: -50% 0, 0 0; }
+}
+.pm-headline {
+  margin: clamp(2px, 0.5svh, 8px) 0 0;
+  font-size: clamp(13px, min(2.6vw, 3.6svh), 46px);
+  font-weight: 500; letter-spacing: -0.02em; line-height: 1.15;
+  color: var(--pm-headline);
+  text-wrap: balance;
+}
+.pm-word { display: inline-block; }
+.pm-desc {
+  margin: clamp(6px, 1.4svh, 22px) 0 0;
+  max-width: 36ch;
+  font-size: clamp(11px, min(1.5vw, 2.2svh), 25px);
+  font-weight: 400; line-height: 1.45;
+  color: var(--pm-desc);
+  text-wrap: balance;
+}
+
+/* Phone: fills the space under the text and sits on the bottom edge of the screen, never stretched.
+   (--pm-crop = shape of the picture. Dark photo: 3.7. Light photo: 4.53, it is already cut to that shape.) */
+.pm-phone-slot {
+  flex: 1 1 0; min-height: 0; max-height: var(--pm-slot-max, none);
+  width: 100%; margin-top: clamp(0px, 1svh, 12px);
+  display: flex; align-items: flex-end; justify-content: center;
+  container-type: size;
+}
+.pm-phone {
+  position: relative;
+  --pm-crop: 3.7;
+  width: min(100cqw, calc(100cqh * var(--pm-crop)), 1800px);   /* as wide as possible, never taller than the slot */
+  line-height: 0;
+}
+:root[data-theme='light'] .pm-phone { --pm-crop: 4.53; }
+.pm-phone img {
+  position: relative; z-index: 1;
+  display: block;
+  width: 100%; height: auto;
+  aspect-ratio: var(--pm-crop) / 1;
+  object-fit: cover; object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%), linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%), linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;                           /* soft top and side edges: no visible photo border */
+  user-select: none; -webkit-user-drag: none;
+}
+
+/* Dark mode: extra teal light around the phone (plain CSS). The light photo already has its own light. */
+.pm-glow { position: absolute; left: 50%; top: 0; width: 150%; height: 100%; transform: translateX(-50%); pointer-events: none; z-index: 0; }
+.pm-glow::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(38% 40% at 50% 34%, var(--pm-g1), var(--pm-g2) 48%, transparent 78%);
+}
+.pm-glow::after {
+  content: ''; position: absolute; left: 4%; right: 4%; top: 37%; height: 3px;
+  background: linear-gradient(90deg, transparent 0%, var(--pm-g3) 20%, #ffffff 50%, var(--pm-g3) 80%, transparent 100%);
+  filter: blur(1.2px);
+  box-shadow: 0 0 28px 8px var(--pm-g2);
+}
+.pm-phone::before, .pm-phone::after { content: ''; position: absolute; z-index: 0; top: 30%; width: 34%; height: 2px; pointer-events: none; filter: blur(1.4px); }
+.pm-phone::before { left: -6%; transform: rotate(-16deg); transform-origin: right center; background: linear-gradient(90deg, transparent, var(--pm-ray)); }
+.pm-phone::after { right: -6%; transform: rotate(16deg); transform-origin: left center; background: linear-gradient(270deg, transparent, var(--pm-ray)); }
+:root[data-theme='light'] .pm-glow,
+:root[data-theme='light'] .pm-phone::before,
+:root[data-theme='light'] .pm-phone::after { display: none; }
+
+@media (max-width: 700px) {
+  .pm-intro { justify-content: center; padding-top: clamp(8px, 2svh, 24px); }
+  .pm-intro-copy { padding: 0 18px; }
+  .pm-title { font-size: clamp(28px, min(14vw, 10svh), 80px); }
+  .pm-headline { font-size: clamp(13px, min(4.6vw, 2.8svh), 24px); }
+  .pm-desc { max-width: 30ch; font-size: clamp(11px, min(3.4vw, 1.9svh), 16px); }
+  .pm-phone-slot { --pm-slot-max: 36svh; align-items: center; }
+  .pm-phone { --pm-crop: 2.8; }
+  :root[data-theme='light'] .pm-phone { --pm-crop: 3.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-video, .pm, .pm-intro { transition: none; }
+  .pm-line--2 > span { animation: none; }
+}
+
+/* ---------- shared space scene: Specifications + Compare ----------
+   One SpaceScene (one canvas, one animation loop) is pinned to the screen (sticky) while this block scrolls.
+   Both sections are transparent on top of it, so there is no seam, gap or restart between them. */
+.pm-space {
+  position: relative;
+  background: var(--bg);                 /* Deep Titanium Black #0a0a0a */
+  transition: background 0.25s ease;
+}
+:root[data-theme='light'] .pm-space { background: #f1f2f4; }   /* Clean Metallic Silver */
+.pm-space > .space-scene {
+  position: sticky; top: 0; bottom: auto; z-index: 0;
+  height: 100vh; margin-bottom: -100vh;
+  height: 100lvh; margin-bottom: -100lvh;      /* screen-sized layer that takes no space; never blocks clicks (pointer-events: none) */
+}
+.pm-space .s3,
+:root[data-theme='light'] .pm-space .s3 { background: transparent; }   /* the scene shows through */
+@media (prefers-reduced-motion: reduce) { .pm-space { transition: none; } }
+
+/* =========================================================
+   Navbar on THIS page only.
+   Same Navbar component; it gets the extra class .navbar--cinematic only on /iphone-18-pro-max.
+   Clean transparent bar over the video: no glass background, blur, border or pill.
+   (Selectors are doubled-up on purpose so they win over the global navbar rules.)
+========================================================= */
+.navbar.navbar--cinematic {
+  /* Colours used by the existing navbar parts, fixed to a dark-video look in both site themes */
+  --tx: #f5f2ea;
+  --tx2: rgba(245, 245, 247, 0.82);
+  --ac: #d4af37;
+  --on: #0a0a0a;
+  --btn-glass: rgba(255, 255, 255, 0.1);
+  position: absolute; top: 0; left: 0; right: 0; z-index: 30;  /* floats over the video, takes no space */
+  background: transparent;
+  border: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: #f5f2ea;
+}
+.navbar.navbar--cinematic::before { display: none; }          /* removes the glass pill */
+/* Readability over any video frame, without putting anything on top of the video itself */
+.navbar.navbar--cinematic .brand-name,
+.navbar.navbar--cinematic .nav-trigger,
+.navbar.navbar--cinematic .text-btn { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6); }
+.navbar.navbar--cinematic .brand-logo,
+.navbar.navbar--cinematic .nav-trigger svg,
+.navbar.navbar--cinematic .icon-btn svg { filter: drop-shadow(0 1px 8px rgba(0, 0, 0, 0.55)); }
+.navbar.navbar--cinematic .nav-trigger { color: var(--tx2); }
+.navbar.navbar--cinematic .nav-item.open .nav-trigger,
+.navbar.navbar--cinematic .nav-trigger:hover,
+.navbar.navbar--cinematic .nav-trigger.active { color: #fff; }
+.navbar.navbar--cinematic .nav-trigger.active::after { box-shadow: none; }
+.navbar.navbar--cinematic .icon-btn,
+.navbar.navbar--cinematic .text-btn { color: #f5f2ea; }
+.navbar.navbar--cinematic .icon-btn:hover,
+.navbar.navbar--cinematic .text-btn:hover { background: rgba(255, 255, 255, 0.1); box-shadow: none; }
+.navbar.navbar--cinematic .icon-btn:hover { border-color: transparent; }
+.navbar.navbar--cinematic .text-btn:hover { color: #fff; }
+.navbar.navbar--cinematic .signup-btn:hover { box-shadow: none; }
+/* Dropdown + mobile menu: plain dark panels (no glass, no blur) so links stay readable over the video */
+.navbar.navbar--cinematic .nav-menu,
+.navbar.navbar--cinematic .mobile-menu {
+  background: rgba(10, 10, 11, 0.94);
+  border: 0; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: #f5f2ea;
+}
+.navbar.navbar--cinematic .nav-links .nav-menu-link { color: var(--tx2); }
+.navbar.navbar--cinematic .nav-links .nav-menu-link:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.navbar.navbar--cinematic .mobile-group { border-bottom-color: rgba(255, 255, 255, 0.12); }

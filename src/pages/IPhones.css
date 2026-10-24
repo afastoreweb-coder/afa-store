@@ -1,0 +1,479 @@
+/* iPhone catalogue. Every selector is scoped to .ip-*; colours come from the existing theme tokens, so dark and light mode both work. */
+
+.ip-page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(18px, 2.4vw, 32px) clamp(12px, 2.4vw, 36px) clamp(36px, 5vw, 64px);
+  color: var(--tx);
+}
+
+.ip-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- search + filters ---------- */
+.ip-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 2.4fr) repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.ip-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-bd);
+  background: var(--btn-glass);
+  color: var(--tx2);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.ip-search:focus-within {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 22%, transparent);
+}
+.ip-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tx);
+  font: inherit;
+  font-size: 14px;
+}
+.ip-search input::placeholder {
+  color: var(--tx2);
+}
+
+.ip-filter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--bd);
+  background: var(--btn-glass);
+  transition: border-color 0.25s ease;
+}
+.ip-filter:hover,
+.ip-filter:focus-within {
+  border-color: color-mix(in srgb, var(--ac) 55%, var(--bd));
+}
+.ip-filter-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tx2);
+}
+.ip-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.ip-select-wrap svg {
+  position: absolute;
+  right: 0;
+  color: var(--tx2);
+  pointer-events: none;
+}
+.ip-select {
+  width: 100%;
+  padding: 0 22px 0 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tx);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.ip-select option {
+  background: var(--sf);
+  color: var(--tx);
+}
+.ip-filter:focus-within {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
+
+/* ---------- grid / list switch ---------- */
+.ip-viewbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 16px 0 14px;
+}
+.ip-views {
+  display: flex;
+  gap: 8px;
+}
+.ip-view {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--bd);
+  background: var(--btn-glass);
+  color: var(--tx2);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.ip-view:hover {
+  color: var(--tx);
+}
+.ip-view.is-active {
+  color: var(--ac);
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 12%, var(--btn-glass));
+}
+.ip-view:focus-visible,
+.ip-swatch:focus-visible,
+.ip-heart:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 3px;
+}
+
+/* ---------- product grid ---------- */
+.ip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 18px);
+}
+
+/* Each card is its own liquid-glass surface: translucent, softly blurred, fine edge, soft shadow. */
+.ip-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--glass-bd);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: var(--glass-sh), inset 0 1px 0 var(--glass-hi);
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+/* faint reflection along the top edge */
+.ip-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 42%;
+  background: radial-gradient(120% 100% at 20% 0%, var(--glass-hi), transparent 60%);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.ip-card:hover,
+.ip-card:focus-within {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--ac) 50%, var(--glass-bd));
+  box-shadow: var(--glass-sh), inset 0 1px 0 var(--glass-hi), 0 0 24px rgba(var(--ac-rgb), 0.14);
+}
+
+.ip-media {
+  position: relative;
+  height: clamp(200px, 21vw, 260px);
+}
+/* The picture fills a fixed window and is fitted inside it (never stretched, cropped or overflowing). */
+.ip-img {
+  position: absolute;
+  inset: 20px 20px 8px;
+  display: block;
+  width: calc(100% - 40px);
+  height: calc(100% - 28px);
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: ip-fade 0.35s ease;
+}
+@keyframes ip-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ip-img-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--tx2);
+}
+
+.ip-heart {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tx);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.ip-heart:hover {
+  background: var(--btn-glass);
+  border-color: var(--glass-bd);
+}
+.ip-heart.is-saved {
+  color: var(--ac);
+}
+.ip-heart.is-saved svg {
+  fill: currentColor;
+}
+
+/* WhatsApp enquiry icon: bottom-right corner of the picture area (inside .ip-media, so it never touches the heart or the text). */
+.ip-wa {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ip-wa:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+}
+.ip-wa:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 3px;
+}
+button.ip-wa[aria-disabled='true'] {
+  cursor: default;
+}
+
+.ip-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 6px 22px 20px;
+}
+.ip-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(20px, 1.9vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.ip-new {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ac);
+  background: color-mix(in srgb, var(--ac) 14%, transparent);
+  color: var(--ac);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.ip-desc {
+  margin: 8px 0 0;
+  min-height: 2.9em; /* two lines, keeps every price level */
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tx2);
+}
+.ip-price {
+  margin: 14px 0 0;
+  font-size: clamp(19px, 1.8vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ip-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.ip-swatch {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tx) 30%, transparent);
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55), transparent 55%), var(--sw);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ip-swatch:hover {
+  transform: scale(1.08);
+}
+.ip-swatch.is-active {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ac);
+}
+
+.ip-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--tx2);
+}
+.ip-specs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-left: 1px solid var(--bd);
+  white-space: nowrap;
+}
+.ip-specs li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.ip-specs svg {
+  flex: none;
+  color: var(--tx2);
+}
+
+.ip-note {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--tx2);
+}
+
+.ip-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 56px 16px;
+  color: var(--tx2);
+  text-align: center;
+}
+.ip-empty p {
+  margin: 0;
+}
+
+/* ---------- list view: one row per phone ---------- */
+.ip-grid.is-list {
+  grid-template-columns: 1fr;
+}
+.ip-grid.is-list .ip-card {
+  flex-direction: row;
+  align-items: stretch;
+}
+.ip-grid.is-list .ip-media {
+  flex: 0 0 clamp(180px, 26vw, 280px);
+  height: auto;
+  min-height: 240px;
+}
+.ip-grid.is-list .ip-body {
+  justify-content: center;
+  padding: 18px 24px 18px 8px;
+}
+.ip-grid.is-list .ip-desc {
+  min-height: 0;
+}
+.ip-grid.is-list .ip-heart {
+  right: auto;
+  left: 14px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .ip-toolbar {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .ip-search {
+    grid-column: 1 / -1;
+  }
+  .ip-media {
+    height: clamp(200px, 26vw, 260px);
+  }
+}
+@media (max-width: 900px) {
+  .ip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ip-toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .ip-grid {
+    grid-template-columns: 1fr;
+  }
+  .ip-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ip-media {
+    height: 240px;
+  }
+  .ip-grid.is-list .ip-card {
+    flex-direction: column;
+  }
+  .ip-grid.is-list .ip-media {
+    flex: none;
+    height: 220px;
+  }
+  .ip-grid.is-list .ip-body {
+    padding: 6px 22px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ip-card,
+  .ip-swatch,
+  .ip-heart,
+  .ip-view {
+    transition: none;
+  }
+  .ip-img {
+    animation: none;
+  }
+  .ip-card:hover,
+  .ip-card:focus-within {
+    transform: none;
+  }
+}

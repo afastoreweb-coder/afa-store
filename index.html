@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="AFA iPhone Store — Premium iPhones, MacBooks and accessories." />
+    <title>AFA iPhone Store — Premium iPhones, MacBooks and accessories.</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap" rel="stylesheet" />
+    <style>
+      #boot { position: fixed; inset: 0; z-index: 99; background: #000; }
+    </style>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('afa-theme');
+          if (t !== 'dark' && t !== 'light') t = 'dark';
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Black cover so the welcome intro is the very first thing visible on the home page. -->
+    <div id="boot"></div>
+    <script>
+      (function () {
+        var b = document.getElementById('boot');
+        if (location.pathname !== '/') b.remove();
+        else setTimeout(function () { var x = document.getElementById('boot'); if (x) x.remove(); }, 8000);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

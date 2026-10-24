@@ -1,0 +1,93 @@
+/* iPhone Fold poster section. Every selector is scoped to .iphone-fold-* so nothing else on the page is affected. */
+
+.iphone-fold-section {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* no horizontal overflow, ever */
+  /* Same soft grey as the poster's own edges. The poster image itself is never recoloured. */
+  background: #e6e7ed;
+}
+
+/*
+  Frame: the poster and the button share this one positioned box.
+  Height comes from the image's natural ratio (height: auto), never from a fixed height.
+  The max-width keeps the whole poster at a sensible size and, on wide screens, short enough to
+  fit one screen (3:2 poster, so width = 1.5 x available height). It is also a size container,
+  so the button can scale with the poster using cqw units.
+*/
+.iphone-fold-frame {
+  position: relative;
+  width: 100%;
+  max-width: min(1180px, max(480px, calc((100svh - 100px) * 1.5)));
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.iphone-fold-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/*
+  Learn more button.
+  Colours, border, glass blur, glow and hover come from the site's shared .secondary-btn
+  (the same style as "Explore all products"), so light and dark/night mode switch automatically.
+  Only the position and the size are set here.
+*/
+.iphone-fold-section .iphone-fold-learn-more {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 2.4%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  min-height: 0;
+  padding: 0.62em 1.8em;
+  gap: 0.45em;
+  font-size: clamp(10px, 1.9cqw, 21px);
+  line-height: 1.2;
+}
+
+.iphone-fold-section .iphone-fold-learn-more-arrow {
+  display: inline-block;
+  font-size: 1.1em;
+  line-height: 1;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  transition: transform 0.25s ease;
+}
+
+/*
+  Dark / night mode: the shared button is see-through there, so its white label would vanish on
+  the light poster. Give it the site's dark surface colour so text, border and glow stay clear.
+*/
+:root:not([data-theme='light']) .iphone-fold-section .iphone-fold-learn-more {
+  background: rgba(26, 26, 26, 0.94);
+}
+:root:not([data-theme='light']) .iphone-fold-section .iphone-fold-learn-more:hover {
+  background: color-mix(in srgb, var(--ac) 14%, #1a1a1a);
+}
+
+/* Keep the button centred while the shared hover / press effects run. */
+.iphone-fold-section .iphone-fold-learn-more:hover {
+  transform: translateX(-50%) translateY(-2px);
+}
+.iphone-fold-section .iphone-fold-learn-more:active {
+  transform: translateX(-50%) scale(0.98);
+}
+.iphone-fold-section .iphone-fold-learn-more:hover .iphone-fold-learn-more-arrow {
+  transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iphone-fold-section .iphone-fold-learn-more-arrow {
+    transition: none;
+  }
+}

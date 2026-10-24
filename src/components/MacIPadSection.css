@@ -1,0 +1,91 @@
+/* MacBook Air M5 + iPad Air M4 row. Every selector is scoped to .mi-*, so no other section is affected. */
+
+.mi-section {
+  width: 100%;
+  /* The Watch + AirPods section above ends with extra bottom padding. Pull this row up so the gap between
+     the two rows equals the gap between the two cards in a row. */
+  margin: calc(-1 * (clamp(16px, 2vw, 28px) - clamp(10px, 1.2vw, 16px))) 0 0;
+  padding: 0 clamp(10px, 1.2vw, 16px) clamp(16px, 2vw, 28px);
+  overflow: hidden; /* never any horizontal scroll */
+}
+
+/* Two equal-width cards, same grid, gap and max width as the Watch + AirPods row. */
+.mi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/*
+  Each card is a window onto one half of the banner (a 16:9 picture, two panels inside a white frame).
+  The window is cropped to the inside of one panel, a little inside its rounded edge so no white frame
+  or corner shows. Height comes from the crop's own ratio (about square), never from a fixed height.
+*/
+.mi-card {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.6vw, 22px); /* same rounding as the Watch + AirPods cards */
+  background: #f5f7fb; /* panel colour, only visible for a moment while the image loads */
+}
+
+/*
+  The picture, scaled and shifted so the crop fills the card:
+  crop = 46.4% of the banner's width, 82.5% of its height  ->  image is 215.3% of the card's width.
+*/
+.mi-img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  width: 215.3%;
+  height: auto;
+  aspect-ratio: auto 16 / 9;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.mi-card--mac .mi-img {
+  left: -4.78%;
+  top: -11.78%;
+}
+.mi-card--ipad .mi-img {
+  left: -110.54%;
+  top: -11.78%;
+}
+
+/* Button row: bottom centre of the card, below the headings and products. */
+.mi-cta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(12px, 2.6%, 22px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none; /* only the button itself catches clicks */
+}
+
+/* Button: colours, border, glass blur, glow, size and hover all come from the shared .secondary-btn,
+   exactly like the Watch + AirPods buttons. */
+.mi-card .mi-btn {
+  pointer-events: auto;
+}
+
+/*
+  Dark / night mode: the shared button is see-through there, which would leave its white label on the
+  light card unreadable. Give it the site's dark surface colour (same fix as the Watch + AirPods buttons).
+*/
+:root:not([data-theme='light']) .mi-card .mi-btn {
+  background: rgba(26, 26, 26, 0.94);
+}
+:root:not([data-theme='light']) .mi-card .mi-btn:hover {
+  background: color-mix(in srgb, var(--ac) 14%, #1a1a1a);
+}
+
+/* Phones and small tablets: stack the cards, like the Watch + AirPods row. */
+@media (max-width: 760px) {
+  .mi-grid {
+    grid-template-columns: 1fr;
+  }
+}
