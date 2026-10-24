@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase, isSupabaseConfigured } from './supabase'
+import { requireSupabase } from './supabase'
 
 /** iPhone 18 Pro Max in the `products` table. */
 export const IPHONE_18_PRO_MAX_PRODUCT_ID = '9309619d-17b7-43a2-b2d7-f81bf94cd28d'
@@ -23,11 +23,9 @@ export type SpecsLoadState =
 const cache = new Map<string, ProductSpecsRecord>()
 
 async function fetchRecord(productId: string): Promise<ProductSpecsRecord | null> {
-  if (!isSupabaseConfigured) {
-    throw new Error('Supabase is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are missing).')
-  }
+  // Throws a readable error in local mode / when Supabase is not configured (no request is made).
   // Uses the project's existing client (anon key), so Row Level Security applies.
-  const { data, error } = await supabase
+  const { data, error } = await requireSupabase()
     .from('product_specs')
     .select('*')
     .eq(PRODUCT_COLUMN, productId)

@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from './supabase'
+import { getSupabase, requireSupabase } from './supabase'
 import { IPHONE_18_PRO_MAX_PRODUCT_ID } from './productSpecs'
 import { IPHONE_18_PRO_MAX_PATH } from '../data/routes'
 
@@ -63,8 +63,9 @@ function imageUrl(v: unknown): string | null {
   const s = asStr(v)
   if (!s) return null
   if (s.startsWith('/') || s.startsWith('http') || s.startsWith('data:')) return s
-  if (!isSupabaseConfigured) return null
-  return supabase.storage.from(IMAGE_BUCKET).getPublicUrl(s).data.publicUrl
+  const client = getSupabase()
+  if (!client) return null
+  return client.storage.from(IMAGE_BUCKET).getPublicUrl(s).data.publicUrl
 }
 
 /* ---------------- products ---------------- */
@@ -105,8 +106,7 @@ function normalizeProduct(r: Row): CompareProduct | null {
 
 /** Every product row (RLS of the anon key applies). */
 export async function fetchCatalog(): Promise<CompareProduct[]> {
-  if (!isSupabaseConfigured) throw new Error('Supabase is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are missing).')
-  const { data, error } = await supabase.from('products').select('*')
+  const { data, error } = await requireSupabase().from('products').select('*')
   if (error) throw new Error(error.message)
   return ((data ?? []) as Row[]).map(normalizeProduct).filter((p): p is CompareProduct => p !== null)
 }
@@ -162,9 +162,10 @@ function toHex(v: unknown): string | null {
 export interface ProductOptions { colors: ProductColor[]; variants: ProductVariant[] }
 
 export async function fetchProductOptions(productId: string): Promise<ProductOptions> {
+  const client = requireSupabase()
   const [c, v] = await Promise.all([
-    supabase.from('product_colors').select('*').eq('product_id', productId),
-    supabase.from('product_variants').select('*').eq('product_id', productId),
+    client.from('product_colors').select('*').eq('product_id', productId),
+    client.from('product_variants').select('*').eq('product_id', productId),
   ])
   if (c.error) throw new Error(`Colours: ${c.error.message}`)
   if (v.error) throw new Error(`Storage and prices: ${v.error.message}`)

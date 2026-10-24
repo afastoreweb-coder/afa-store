@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { supabase } from '../lib/supabase'
+import { getSupabase } from '../lib/supabase'
 import { resetWelcome } from '../lib/welcome'
 
 interface AuthValue {
@@ -16,13 +16,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const client = getSupabase()
+    if (!client) {
+      // Local mode (or no keys): Supabase is not touched. Nobody is signed in.
+      setLoading(false)
+      return
+    }
     let active = true
-    supabase.auth.getSession().then(({ data }) => {
+    client.auth.getSession().then(({ data }) => {
       if (!active) return
       setUser(data.session?.user ?? null)
       setLoading(false)
     })
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = client.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
     })
     return () => {
@@ -37,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       signOut: async () => {
         resetWelcome()
-        await supabase.auth.signOut()
+        await getSupabase()?.auth.signOut()
       },
     }),
     [user, loading],

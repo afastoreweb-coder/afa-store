@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 import ProductGrid from '../components/ProductGrid'
 import { useAuth } from '../context/AuthContext'
-import { allProducts } from '../data/products'
+import { useCatalogue } from '../data/CatalogueContext'
 import { useWishlist } from '../lib/wishlist'
 
 export default function Wishlist() {
   const { user } = useAuth()
+  const { allProducts } = useCatalogue()
   const { ids } = useWishlist(user?.id ?? null)
   const saved = allProducts.filter((p) => ids.includes(p.id))
 

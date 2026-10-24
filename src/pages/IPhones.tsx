@@ -2,12 +2,12 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Camera, ChevronDown, Cpu, Heart, LayoutGrid, List, Search, Smartphone } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useCatalogue } from '../data/CatalogueContext'
 import {
   ENQUIRY_LABEL,
   ENQUIRY_RANGE_ID,
   colourFamilies,
   formatPrice,
-  iphoneModels,
   priceRanges,
   productImageUrl,
   typeLabels,
@@ -21,12 +21,6 @@ import { buildWhatsAppUrl, whatsappNumber } from '../lib/whatsapp'
 import './IPhones.css'
 
 type ViewMode = 'grid' | 'list'
-
-const years = Array.from(new Set(iphoneModels.map((m) => m.year))).sort((a, b) => b - a)
-const typeOptions = (Object.keys(typeLabels) as ModelType[]).filter((t) => iphoneModels.some((m) => m.type === t))
-const colourOptions = colourFamilies.filter((f) => iphoneModels.some((m) => m.colours.some((c) => c.family === f)))
-
-const unpricedCount = iphoneModels.filter((m) => !hasPrice(m)).length
 
 /** WhatsApp logo (brand green), drawn inline because the icon library has no brand logos. */
 function WhatsAppLogo() {
@@ -189,7 +183,20 @@ function ProductCard({
 export default function IPhones() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const { iphoneModels, status } = useCatalogue()
   const { ids: savedIds, toggle } = useWishlist(user?.id ?? null)
+
+  // Filter choices come from the models that actually exist, so they follow the data (and are empty when there is none).
+  const years = useMemo(() => Array.from(new Set(iphoneModels.map((m) => m.year))).sort((a, b) => b - a), [iphoneModels])
+  const typeOptions = useMemo(
+    () => (Object.keys(typeLabels) as ModelType[]).filter((t) => iphoneModels.some((m) => m.type === t)),
+    [iphoneModels],
+  )
+  const colourOptions = useMemo(
+    () => colourFamilies.filter((f) => iphoneModels.some((m) => m.colours.some((c) => c.family === f))),
+    [iphoneModels],
+  )
+  const unpricedCount = useMemo(() => iphoneModels.filter((m) => !hasPrice(m)).length, [iphoneModels])
 
   const [query, setQuery] = useState('')
   const [year, setYear] = useState('')
@@ -200,8 +207,8 @@ export default function IPhones() {
   const [view, setView] = useState<ViewMode>('grid')
 
   const visible = useMemo(
-    () => filterAndSort({ query, year, type, price, colour, sort }),
-    [query, year, type, price, colour, sort],
+    () => filterAndSort({ query, year, type, price, colour, sort }, iphoneModels),
+    [query, year, type, price, colour, sort, iphoneModels],
   )
 
   const filtersActive = Boolean(query || year || type || price || colour)
@@ -223,12 +230,34 @@ export default function IPhones() {
     toggle(id)
   }
 
+  const header = (
+    <header className="cat-head ip-head">
+      <h1>iPhones</h1>
+      <p>Choose from the latest and previous generations. Filter by model, colour or price and order on WhatsApp.</p>
+    </header>
+  )
+
+  // No iPhones at all (nothing configured yet, still loading, or the load failed): no cards, no empty filters, just an honest message.
+  if (iphoneModels.length === 0) {
+    return (
+      <main className="ip-page">
+        {header}
+        <div className="ip-empty">
+          <p>
+            {status === 'loading'
+              ? 'Loading iPhones…'
+              : status === 'error'
+                ? 'We could not load the iPhones right now. Please try again later.'
+                : 'iPhones are coming soon. Check back later or message us on WhatsApp.'}
+          </p>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="ip-page">
-      <header className="cat-head ip-head">
-        <h1>iPhones</h1>
-        <p>Choose from the latest and previous generations. Filter by model, colour or price and order on WhatsApp.</p>
-      </header>
+      {header}
 
       <div className="ip-toolbar">
         <label className="ip-search">

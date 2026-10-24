@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import LogoAnimation from '../components/LogoAnimation'
 import MaskLine from '../components/MaskLine'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 import { markWelcomed } from '../lib/welcome'
 import { takeReturnPath } from '../lib/wishlist'
 
@@ -26,7 +26,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     e.preventDefault()
     setError('')
     setNotice('')
-    if (!isSupabaseConfigured) {
+    const client = getSupabase()
+    if (!client) {
       if (import.meta.env.DEV) {
         // Development preview only: no Supabase keys yet, so play the intro without creating a session.
         setPlaying(true)
@@ -37,12 +38,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     }
     setBusy(true)
     if (isLogin) {
-      const { error: err } = await supabase.auth.signInWithPassword({ email, password })
+      const { error: err } = await client.auth.signInWithPassword({ email, password })
       setBusy(false)
       if (err) setError(err.message)
       else setPlaying(true)
     } else {
-      const { data, error: err } = await supabase.auth.signUp({ email, password })
+      const { data, error: err } = await client.auth.signUp({ email, password })
       setBusy(false)
       if (err) setError(err.message)
       else if (data.session) setPlaying(true)

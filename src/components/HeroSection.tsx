@@ -3,7 +3,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, type Variants } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
-import { heroPhones } from '../data/heroPhones'
+import { useCatalogue } from '../data/CatalogueContext'
 import { textIn } from '../lib/textMotion'
 import PhoneCarousel from './PhoneCarousel'
 import CarouselControls from './CarouselControls'
@@ -52,6 +52,8 @@ interface HeroProps {
 }
 
 export default function HeroSection({ ready = true }: HeroProps) {
+  // Which phones the hero shows is data (up to five), not code. See src/data/heroPhones.ts and src/data/repository.ts.
+  const { heroPhones } = useCatalogue()
   const n = heroPhones.length
   const [active, setActive] = useState(0)
   const [manualPaused, setManualPaused] = useState(false)
@@ -64,7 +66,12 @@ export default function HeroSection({ ready = true }: HeroProps) {
   const holdStart = useRef(0)
   const holdFor = useRef(-1)
 
+  useEffect(() => {
+    if (n > 0 && active >= n) setActive(0)
+  }, [n, active])
+
   const goTo = useCallback((i: number) => {
+    if (n === 0) return
     const now = Date.now()
     if (now - lastChange.current < LOCK) return
     lastChange.current = now
@@ -90,7 +97,7 @@ export default function HeroSection({ ready = true }: HeroProps) {
   // Autoplay: one timer for the active phone. A new active phone gets a full hold;
   // pausing and resuming continues with whatever time was left.
   useEffect(() => {
-    if (!autoplay || paused) return
+    if (!autoplay || paused || n === 0) return
 
     if (holdFor.current !== active) {
       holdFor.current = active

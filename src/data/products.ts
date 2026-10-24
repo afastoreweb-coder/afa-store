@@ -1,5 +1,5 @@
-import { formatPrice, iphoneModels, productImageUrl, typeLabels, type IPhoneModel } from './iphones'
-import { macModels, type MacModel } from './macs'
+import { formatPrice, productImageUrl, typeLabels, type IPhoneModel } from './iphones'
+import type { MacModel } from './macs'
 
 /** One shape for every product card and detail page (iPhones, Macs and future categories). */
 export interface ProductColour {
@@ -42,7 +42,8 @@ export const hasConfirmedPrice = (p: { price: number | null }): p is { price: nu
 
 export const priceLabel = (p: Product): string => (hasConfirmedPrice(p) ? `From ${formatPrice(p.price)}` : PRICE_SOON)
 
-const fromIPhone = (m: IPhoneModel): Product => ({
+/** IPhoneModel -> the shared Product card shape. */
+export const productFromIPhone = (m: IPhoneModel): Product => ({
   id: m.id,
   kind: 'iphone',
   name: m.name,
@@ -59,7 +60,8 @@ const fromIPhone = (m: IPhoneModel): Product => ({
   detailPath: m.detailPath,
 })
 
-const fromMac = (m: MacModel): Product => ({
+/** MacModel -> the shared Product card shape. */
+export const productFromMac = (m: MacModel): Product => ({
   id: m.id,
   kind: 'mac',
   name: m.name,
@@ -74,26 +76,10 @@ const fromMac = (m: MacModel): Product => ({
   detailPath: m.detailPath,
 })
 
-export const iphoneProducts: Product[] = iphoneModels.map(fromIPhone)
-export const macProducts: Product[] = macModels.map(fromMac)
 /**
- * Future categories. No real product details have been supplied yet, so these stay empty (the pages show an
- * empty state). Add verified records here, or load them from Supabase later; the pages pick them up automatically.
+ * Related products: same category first (same family before other families), never the product itself.
+ * `all` is the full product list from useCatalogue().allProducts.
  */
-export const ipadProducts: Product[] = []
-export const watchProducts: Product[] = []
-export const airpodsProducts: Product[] = []
-export const accessoryProducts: Product[] = []
-
-export const allProducts: Product[] = [
-  ...iphoneProducts,
-  ...macProducts,
-  ...ipadProducts,
-  ...watchProducts,
-  ...airpodsProducts,
-  ...accessoryProducts,
-]
-
-export const relatedProducts = (p: Product, count = 4): Product[] =>
-  [...allProducts.filter((x) => x.id !== p.id && x.kind === p.kind && x.family === p.family),
-   ...allProducts.filter((x) => x.id !== p.id && x.kind === p.kind && x.family !== p.family)].slice(0, count)
+export const relatedProducts = (p: Product, all: Product[], count = 4): Product[] =>
+  [...all.filter((x) => x.id !== p.id && x.kind === p.kind && x.family === p.family),
+   ...all.filter((x) => x.id !== p.id && x.kind === p.kind && x.family !== p.family)].slice(0, count)

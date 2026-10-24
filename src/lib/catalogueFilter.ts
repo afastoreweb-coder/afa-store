@@ -1,6 +1,5 @@
 import {
   ENQUIRY_RANGE_ID,
-  iphoneModels,
   priceRanges,
   typeLabels,
   type ColourFamily,
@@ -52,7 +51,7 @@ export function matchesSearch(m: IPhoneModel, query: string): boolean {
 }
 
 /** Applies every active filter together, then sorts. Price sorting uses the numeric LKR value. */
-export function filterAndSort(f: CatalogueFilters, models: IPhoneModel[] = iphoneModels): IPhoneModel[] {
+export function filterAndSort(f: CatalogueFilters, models: IPhoneModel[]): IPhoneModel[] {
   const range = priceRanges.find((r) => r.id === f.price)
   const list = models.filter((m) => {
     if (f.year && String(m.year) !== f.year) return false

@@ -1,5 +1,6 @@
 import Catalogue, { type CatalogueFilter } from '../components/Catalogue'
-import { allProducts, CATEGORY_LINK } from '../data/products'
+import { useCatalogue } from '../data/CatalogueContext'
+import { CATEGORY_LINK } from '../data/products'
 
 const filters: CatalogueFilter[] = [
   { id: 'kind', label: 'Category', get: (p) => CATEGORY_LINK[p.kind].label },
@@ -7,6 +8,7 @@ const filters: CatalogueFilter[] = [
 ]
 
 export default function AllProducts() {
+  const { allProducts } = useCatalogue()
   return (
     <Catalogue
       title="All products"

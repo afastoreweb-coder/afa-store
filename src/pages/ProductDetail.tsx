@@ -4,6 +4,7 @@ import { Heart, MessageCircle } from 'lucide-react'
 import ProductGrid from '../components/ProductGrid'
 import { EMBLEM_512 } from '../components/Logo'
 import { useAuth } from '../context/AuthContext'
+import { useCatalogue } from '../data/CatalogueContext'
 import { CATEGORY_LINK, hasConfirmedPrice, PRICE_SOON, relatedProducts, type Product } from '../data/products'
 import { formatPrice } from '../data/iphones'
 import { rememberWishlistIntent, useWishlist } from '../lib/wishlist'
@@ -12,6 +13,7 @@ import { buildWhatsAppUrl, whatsappNumber } from '../lib/whatsapp'
 /** Generic product page for every iPhone / Mac that has no dedicated page. Only shows data the shop has supplied. */
 export default function ProductDetail({ product }: { product: Product }) {
   const { user } = useAuth()
+  const { allProducts } = useCatalogue()
   const navigate = useNavigate()
   const { ids, toggle } = useWishlist(user?.id ?? null)
   const colours = product.colours
@@ -27,7 +29,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const active = colours.find((c) => c.name === colour)
   const image = active?.image && !broken.includes(active.image) ? active.image : null
   const saved = ids.includes(product.id)
-  const related = relatedProducts(product)
+  const related = relatedProducts(product, allProducts)
 
   const save = () => {
     if (!user) {
