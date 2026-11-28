@@ -68,11 +68,15 @@ export const productFromMac = (m: MacModel): Product => ({
   subtitle: m.headline,
   price: m.price,
   family: m.family,
-  colours: m.colours.map((c) => ({ name: c.name, swatch: c.swatch, image: productImageUrl(c.file) })),
+  // A colour without an image shows the "Image coming soon" state instead of a broken /products/ URL.
+  colours: m.colours.map((c) => ({ name: c.name, swatch: c.swatch, image: c.file ? productImageUrl(c.file) : null })),
   specs: [
     { label: 'Screen size', value: m.screen },
     { label: 'Chip', value: m.chip },
-  ],
+    // Optional specs only appear when the shop has entered them (never invented).
+    ...(m.memory ? [{ label: 'Memory', value: m.memory }] : []),
+    ...(m.storage ? [{ label: 'Storage', value: m.storage }] : []),
+  ].filter((s) => s.value),
   detailPath: m.detailPath,
 })
 

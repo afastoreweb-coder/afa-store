@@ -1,4 +1,4 @@
-import { getSupabase, requireSupabase } from './supabase'
+import { requireSupabase } from './supabase'
 import { IPHONE_18_PRO_MAX_PRODUCT_ID } from './productSpecs'
 import { IPHONE_18_PRO_MAX_PATH } from '../data/routes'
 
@@ -36,7 +36,7 @@ const K = {
 }
 
 /** Product pictures given as a file name live in this Storage bucket (full URLs and /public paths are used as they are). */
-const IMAGE_BUCKET = 'product-images'
+
 
 const pick = (r: Row, keys: string[]): unknown => {
   for (const k of keys) { const v = r[k]; if (v !== undefined && v !== null && v !== '') return v }
@@ -61,11 +61,20 @@ const asBool = (v: unknown): boolean | null => {
 
 function imageUrl(v: unknown): string | null {
   const s = asStr(v)
+
   if (!s) return null
-  if (s.startsWith('/') || s.startsWith('http') || s.startsWith('data:')) return s
-  const client = getSupabase()
-  if (!client) return null
-  return client.storage.from(IMAGE_BUCKET).getPublicUrl(s).data.publicUrl
+
+  // Local and absolute image URLs are supported.
+  if (
+    s.startsWith('/') ||
+    s.startsWith('http') ||
+    s.startsWith('data:')
+  ) {
+    return s
+  }
+
+  // Supabase Storage is disabled during frontend preparation.
+  return null
 }
 
 /* ---------------- products ---------------- */

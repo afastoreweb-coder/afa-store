@@ -1,4 +1,3 @@
-import { isLocalMode } from '../config/dataMode'
 
 /**
  * iPhone catalogue: types and filter options for the /iphones page.
@@ -8,7 +7,6 @@ import { isLocalMode } from '../config/dataMode'
  * and a Supabase repository will supply them once it exists. A model with price: null shows "Price on enquiry" and is never treated as price 0.
  */
 
-const IMAGE_BASE = 'https://wbfrnfpxvvrfyxmbumvu.supabase.co/storage/v1/object/public/product-images/'
 
 /**
  * URL of a product image file.
@@ -18,10 +16,15 @@ const IMAGE_BASE = 'https://wbfrnfpxvvrfyxmbumvu.supabase.co/storage/v1/object/p
  */
 export const productImageUrl = (file: string): string => {
   if (file.startsWith('/') || file.startsWith('http') || file.startsWith('data:')) return file
-  return isLocalMode ? `/products/${file}` : IMAGE_BASE + file
+  return `/products/${file}`
 }
-
-export type ModelType = 'standard' | 'pro' | 'pro-max' | 'air' | 'e'
+export type ModelType =
+  | 'standard'
+  | 'pro'
+  | 'pro-max'
+  | 'air'
+  | 'e'
+  | 'fold'
 export type ColourFamily =
   | 'Black' | 'White' | 'Silver' | 'Blue' | 'Green' | 'Pink' | 'Purple' | 'Red' | 'Gold' | 'Yellow' | 'Teal' | 'Orange'
 
@@ -59,12 +62,14 @@ export interface IPhoneModel {
 
 /* ---------- filter options ---------- */
 
+
 export const typeLabels: Record<ModelType, string> = {
   standard: 'Standard',
   pro: 'Pro',
   'pro-max': 'Pro Max',
   air: 'Air',
   e: 'e models',
+  fold: 'Fold',
 }
 
 export const priceRanges = [

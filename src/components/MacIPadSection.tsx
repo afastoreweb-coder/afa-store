@@ -9,7 +9,7 @@ import './MacIPadSection.css'
  * so the row is two separate cards, exactly like the Watch + AirPods row above.
  */
 const BANNER_URL =
-  'https://wbfrnfpxvvrfyxmbumvu.supabase.co/storage/v1/object/public/product-images/macbook-air-m5-ipad-air-m4-banner.png'
+  ''
 
 /** Existing store routes from the navbar menu (currently "coming soon" pages). */
 const MAC_PATH = '/store/mac'

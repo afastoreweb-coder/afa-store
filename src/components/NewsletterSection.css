@@ -1,0 +1,416 @@
+/* Newsletter panel above the footer. Black and gold; right side is the product showcase (silver iPhone 16 Pro Max, soft gold glow, gold arcs). */
+
+.newsletter {
+    width: min(1280px, 100%);
+    margin: 0 auto;
+    padding: clamp(36px, 5vw, 72px) clamp(16px, 4vw, 48px) 0;
+}
+
+.newsletter-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    align-items: center;
+    gap: 0;
+    min-height: clamp(340px, 33vw, 480px);
+    padding: clamp(24px, 3.4vw, 48px) 0 clamp(24px, 3.4vw, 48px) clamp(28px, 4vw, 56px);
+    border: 1px solid rgba(var(--ac-rgb), 0.55);
+    border-radius: clamp(24px, 3vw, 36px);
+    background: linear-gradient(120deg, #0d0d0c 0%, #070707 50%, #050505 100%);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+}
+
+/* Decorative layers (behind everything, subtle) */
+.newsletter-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+    .newsletter-glow::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(34% 58% at 80% 50%, rgba(var(--ac-rgb), 0.16), rgba(var(--ac-rgb), 0.04) 60%, transparent 78%);
+    }
+    /* big arc rising behind the phone */
+    .newsletter-glow::after {
+        content: '';
+        position: absolute;
+        left: 56%;
+        top: 31%;
+        width: 64%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border-top: 2px solid rgba(var(--ac-rgb), 0.5);
+        box-shadow: 0 -10px 36px rgba(var(--ac-rgb), 0.14), inset 0 20px 60px rgba(var(--ac-rgb), 0.04);
+    }
+/* second, lower arc */
+.newsletter-arc {
+    position: absolute;
+    z-index: -1;
+    left: 66%;
+    top: 70%;
+    width: 46%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+    border-top: 2px solid rgba(var(--ac-rgb), 0.42);
+    box-shadow: 0 -8px 30px rgba(var(--ac-rgb), 0.12);
+}
+
+/* Left column */
+.newsletter-copy {
+    min-width: 0;
+    align-self: center;
+    padding-right: clamp(10px, 1.6vw, 24px);
+}
+
+.newsletter-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 clamp(14px, 1.8vw, 24px);
+    font-size: clamp(12px, 1.05vw, 15px);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--ac);
+}
+
+    .newsletter-eyebrow span {
+        width: clamp(30px, 3.4vw, 46px);
+        height: 1px;
+        background: var(--ac);
+    }
+
+.newsletter-title {
+    margin: 0 0 clamp(20px, 2.4vw, 32px);
+    max-width: 21em;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: clamp(22px, 2.25vw, 40px);
+    line-height: 1.17;
+    letter-spacing: -0.012em;
+    color: var(--tx);
+}
+
+/* Form: input + button side by side; stacked on small screens */
+.newsletter-form {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(10px, 1.2vw, 16px);
+    max-width: 640px;
+}
+
+.newsletter-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.newsletter-input {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    min-height: clamp(48px, 4.4vw, 58px);
+    padding: 0 clamp(14px, 1.5vw, 20px);
+    border: 1px solid var(--bd);
+    border-radius: 999px;
+    color: var(--tx);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .newsletter-input:hover {
+        border-color: rgba(var(--ac-rgb), 0.5);
+    }
+
+    .newsletter-input:focus-within {
+        border-color: var(--ac);
+        box-shadow: 0 0 0 3px rgba(var(--ac-rgb), 0.22);
+        color: var(--ac);
+    }
+
+    .newsletter-input.has-error {
+        border-color: #e5484d;
+    }
+
+    .newsletter-input input {
+        flex: 1;
+        min-width: 0;
+        height: 52px;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: var(--tx);
+        font: inherit;
+        font-size: clamp(14px, 1.2vw, 16px);
+    }
+
+        .newsletter-input input::placeholder {
+            color: var(--tx);
+            opacity: 0.85;
+        }
+
+.newsletter-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: clamp(48px, 4.4vw, 58px);
+    padding: 0 clamp(18px, 2.4vw, 34px);
+    border: 0;
+    border-radius: 999px;
+    font-size: clamp(14px, 1.2vw, 17px);
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--on);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 78%, #fff), var(--ac));
+    box-shadow: 0 6px 18px rgba(var(--ac-rgb), 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+
+    .newsletter-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(var(--ac-rgb), 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        filter: brightness(1.05);
+    }
+
+    .newsletter-btn:disabled {
+        opacity: 0.75;
+        cursor: progress;
+    }
+
+    .newsletter-btn:focus-visible {
+        outline: 2px solid var(--tx);
+        outline-offset: 3px;
+    }
+
+    .newsletter-btn svg {
+        transition: transform 0.2s;
+    }
+
+    .newsletter-btn:hover:not(:disabled) svg:not(.newsletter-spin) {
+        transform: translateX(3px);
+    }
+
+.newsletter-spin {
+    animation: newsletter-spin 0.9s linear infinite;
+}
+
+@keyframes newsletter-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.newsletter-msg {
+    margin: 10px 6px 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ac);
+}
+
+    .newsletter-msg.is-empty {
+        display: none;
+    }
+
+    .newsletter-msg.is-error {
+        color: #ff6b6f;
+    }
+
+:root[data-theme='light'] .newsletter-msg.is-error {
+    color: #c4262b;
+}
+
+.newsletter-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Benefits: one row on desktop. Items may shrink and their small text may wrap, but the row itself never wraps. */
+.newsletter-benefits {
+    list-style: none;
+    margin: clamp(18px, 2.2vw, 30px) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+    .newsletter-benefits li {
+        flex: 0 1 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        padding: 0 clamp(10px, 1.5vw, 22px);
+    }
+
+        .newsletter-benefits li:first-child {
+            padding-left: 0;
+        }
+
+        .newsletter-benefits li:last-child {
+            padding-right: 0;
+        }
+
+        .newsletter-benefits li + li {
+            border-left: 1px solid var(--bd);
+        }
+
+.newsletter-benefit-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: clamp(38px, 3.6vw, 46px);
+    height: clamp(38px, 3.6vw, 46px);
+    border-radius: 50%;
+    color: var(--ac);
+    border: 1px solid rgba(var(--ac-rgb), 0.5);
+    background: rgba(var(--ac-rgb), 0.05);
+}
+
+.newsletter-benefit-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+    .newsletter-benefit-text strong {
+        font-size: clamp(13px, 1.1vw, 15.5px);
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--tx);
+    }
+
+    .newsletter-benefit-text span {
+        font-size: clamp(11.5px, 0.95vw, 13.5px);
+        line-height: 1.3;
+        color: var(--tx2);
+    }
+
+/* Product showcase: the column has its own height; the photo fills it (object-fit: contain) above all decoration. */
+.newsletter-visual {
+    position: relative;
+    align-self: stretch;
+    min-width: 0;
+    min-height: clamp(300px, 30vw, 440px);
+}
+
+.newsletter-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(closest-side at 56% 46%, rgba(var(--ac-rgb), 0.2), rgba(var(--ac-rgb), 0.05) 60%, transparent 100%);
+}
+/* faint floor reflection under the phone */
+.newsletter-visual::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: 36%;
+    right: 18%;
+    bottom: 3%;
+    height: 5%;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(var(--ac-rgb), 0.4), transparent 100%);
+    filter: blur(5px);
+}
+
+.newsletter-visual img {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 62% center;
+    filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 18px rgba(var(--ac-rgb), 0.18));
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+    .newsletter-panel {
+        grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+        padding: clamp(22px, 4vw, 34px) 0 clamp(22px, 4vw, 34px) clamp(22px, 4vw, 34px);
+    }
+
+    .newsletter-benefits li {
+        gap: 8px;
+        padding: 0 9px;
+    }
+
+    .newsletter-benefit-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+/* Mobile: stack, drop the picture, stack the benefits */
+@media (max-width: 760px) {
+    .newsletter-panel {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        padding: clamp(24px, 6vw, 36px) clamp(18px, 5vw, 28px);
+    }
+
+    .newsletter-copy {
+        padding-right: 0;
+    }
+
+    .newsletter-title {
+        font-size: clamp(22px, 6vw, 30px);
+    }
+
+    .newsletter-visual, .newsletter-arc {
+        display: none;
+    }
+
+    .newsletter-form {
+        flex-direction: column;
+    }
+
+    .newsletter-btn {
+        width: 100%;
+    }
+
+    .newsletter-benefits {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+        .newsletter-benefits li, .newsletter-benefits li:last-child {
+            padding: 0;
+        }
+
+            .newsletter-benefits li + li {
+                border-left: 0;
+            }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .newsletter *, .newsletter *::before, .newsletter *::after {
+        transition: none !important;
+    }
+
+    .newsletter-spin {
+        animation-duration: 2.4s;
+    }
+}

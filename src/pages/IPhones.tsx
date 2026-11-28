@@ -6,14 +6,12 @@ import { useCatalogue } from '../data/CatalogueContext'
 import {
   ENQUIRY_LABEL,
   ENQUIRY_RANGE_ID,
-  colourFamilies,
   formatPrice,
   priceRanges,
   productImageUrl,
   typeLabels,
   type ColourFamily,
   type IPhoneModel,
-  type ModelType,
 } from '../data/iphones'
 import { filterAndSort, hasPrice, type SortKey } from '../lib/catalogueFilter'
 import { rememberWishlistIntent, useWishlist } from '../lib/wishlist'
@@ -76,11 +74,20 @@ function ProductCard({
   const [picked, setPicked] = useState<string | null>(null)
 
   // On first load the model's default colour is shown; an active Colour filter prefers a matching colour.
-  const defaultColour = colours.find((c) => c.name === model.defaultColour)
-  const matching = colourFilter ? colours.filter((c) => c.family === colourFilter) : []
-  const filtered = matching.find((c) => c === defaultColour) ?? matching[0]
-  const active = colours.find((c) => c.file === picked) ?? filtered ?? defaultColour ?? colours[0]
+ const defaultColour = colours.find((c) => c.name === model.defaultColour)
 
+const matching = colourFilter
+  ? colours.filter((c) => c.family === colourFilter)
+  : []
+
+const filtered = matching.find((c) => c === defaultColour) ?? matching[0]
+
+const pickedColour = colours.find((c) => c.file === picked)
+
+const active = colourFilter
+  ? matching.find((c) => c === pickedColour) ?? filtered ?? defaultColour ?? colours[0]
+  : pickedColour ?? defaultColour ?? colours[0]
+  
   return (
     <article className="ip-card" aria-label={model.name}>
       <div className="ip-media">
@@ -189,13 +196,17 @@ export default function IPhones() {
   // Filter choices come from the models that actually exist, so they follow the data (and are empty when there is none).
   const years = useMemo(() => Array.from(new Set(iphoneModels.map((m) => m.year))).sort((a, b) => b - a), [iphoneModels])
   const typeOptions = useMemo(
-    () => (Object.keys(typeLabels) as ModelType[]).filter((t) => iphoneModels.some((m) => m.type === t)),
-    [iphoneModels],
-  )
-  const colourOptions = useMemo(
-    () => colourFamilies.filter((f) => iphoneModels.some((m) => m.colours.some((c) => c.family === f))),
-    [iphoneModels],
-  )
+  () => [...new Set(iphoneModels.map((model) => model.type))].sort(),
+  [iphoneModels],
+)
+const colourOptions = useMemo(
+  () => [...new Set(
+    iphoneModels.flatMap((model) =>
+      model.colours.map((colour) => colour.family)
+    )
+  )].sort(),
+  [iphoneModels],
+)
   const unpricedCount = useMemo(() => iphoneModels.filter((m) => !hasPrice(m)).length, [iphoneModels])
 
   const [query, setQuery] = useState('')
@@ -237,23 +248,14 @@ export default function IPhones() {
     </header>
   )
 
-  // No iPhones at all (nothing configured yet, still loading, or the load failed): no cards, no empty filters, just an honest message.
-  if (iphoneModels.length === 0) {
-    return (
-      <main className="ip-page">
-        {header}
-        <div className="ip-empty">
-          <p>
-            {status === 'loading'
-              ? 'Loading iPhones…'
-              : status === 'error'
-                ? 'We could not load the iPhones right now. Please try again later.'
-                : 'iPhones are coming soon. Check back later or message us on WhatsApp.'}
-          </p>
-        </div>
-      </main>
-    )
-  }
+  // Shown in the product area when there are no iPhones at all (nothing configured yet, still loading, or the load failed).
+  // The toolbar below is NOT hidden in that case; only the product area changes.
+  const emptyMessage =
+    status === 'loading'
+      ? 'Loading iPhones…'
+      : status === 'error'
+        ? 'We could not load the iPhones right now. Please try again later.'
+        : 'iPhones are coming soon. Check back later or message us on WhatsApp.'
 
   return (
     <main className="ip-page">
@@ -355,6 +357,10 @@ export default function IPhones() {
               onToggleSave={() => onSave(m.id)}
             />
           ))}
+        </div>
+      ) : iphoneModels.length === 0 ? (
+        <div className="ip-empty">
+          <p>{emptyMessage}</p>
         </div>
       ) : (
         <div className="ip-empty">

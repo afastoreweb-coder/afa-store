@@ -1,0 +1,114 @@
+
+.mac-lineup {
+  position: relative;
+  width: 100%;
+  min-height: 530px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 55px clamp(24px, 6vw, 90px);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 75% 55%,
+      rgba(218, 174, 49, 0.10),
+      transparent 48%
+    ),
+    #080808;
+  border-bottom: 1px solid rgba(218, 174, 49, 0.18);
+}
+
+.mac-lineup__content {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 38%;
+  max-width: 480px;
+}
+
+.mac-lineup__eyebrow {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: #e3bd43;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.mac-lineup__content h1 {
+  margin: 0 0 22px;
+  color: #f5f3ed;
+  font-size: clamp(42px, 5vw, 68px);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -2.5px;
+}
+
+.mac-lineup__content p {
+  max-width: 420px;
+  margin: 0;
+  color: #aaa7a0;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.mac-lineup__image {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mac-lineup__image img {
+  display: block;
+  width: 100%;
+  max-width: 850px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .mac-lineup {
+    min-height: auto;
+    padding: 55px 30px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .mac-lineup__content {
+    flex: auto;
+    max-width: 600px;
+  }
+
+  .mac-lineup__content p {
+    margin-inline: auto;
+  }
+
+  .mac-lineup__image img {
+    max-width: 650px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .mac-lineup {
+    padding: 45px 18px;
+    gap: 25px;
+  }
+
+  .mac-lineup__content h1 {
+    font-size: 43px;
+    letter-spacing: -1.5px;
+  }
+
+  .mac-lineup__content p {
+    font-size: 14px;
+  }
+
+  .mac-lineup__image img {
+    width: 115%;
+    max-width: none;
+  }
+}

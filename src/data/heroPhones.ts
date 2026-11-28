@@ -22,6 +22,8 @@ export interface HeroPhone {
   color: string
   glow?: string
   camera: CameraLayout
+  /** Optional per-phone image scale (compensates for transparent padding in a render). Defaults to 1. */
+  imageScale?: number
   sourceUrl?: string
 }
 

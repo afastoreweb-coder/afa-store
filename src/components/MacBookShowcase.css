@@ -1,0 +1,77 @@
+/* =========================================================
+   MacBook showcase: frame + screen viewport. AFA black and gold.
+
+   Frame art is 1673 x 840 px. The display (inner glass, inside the bezel) is at
+   x 285..1389, y 101..797 of that art, i.e. 1104 x 596 px, as percentages below.
+   If the artwork is ever replaced, change ONLY these four numbers.
+========================================================= */
+
+.macbook-showcase {
+  --mbs-screen-left: 17.035%;   /* 285  / 1673 */
+  --mbs-screen-top: 12.024%;    /* 101  / 840  */
+  --mbs-screen-width: 65.989%;  /* 1104 / 1673 */
+  --mbs-screen-height: 70.952%; /* 596  / 840  */
+
+  /* The stage is always dark, even in the light theme. */
+  --mbs-stage: #0a0a0a;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--mbs-stage);
+}
+
+.macbook-showcase__stage {
+  position: relative;
+  width: min(100%, 1920px);
+  margin: 0 auto;
+  aspect-ratio: 1673 / 840;
+}
+
+/* Layer 1: frame art */
+.macbook-showcase__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: none;
+  /* near-black in the art becomes the stage colour: no visible box around it */
+  mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 5%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 5%, #000 93%, transparent 100%);
+}
+
+/* Layer 2: screen viewport (separate from the frame, clips everything inside it) */
+.macbook-showcase__screen {
+  position: absolute;
+  z-index: 2;
+  left: var(--mbs-screen-left);
+  top: var(--mbs-screen-top);
+  width: var(--mbs-screen-width);
+  height: var(--mbs-screen-height);
+  overflow: hidden;
+  border-radius: 0.36% / 0.67%;
+  background: #000;
+}
+
+/* Wider than the art: fade the sides so the golden arcs do not end in a hard edge. */
+@media (min-width: 1921px) {
+  .macbook-showcase__frame {
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%),
+      linear-gradient(180deg, transparent 0, #000 5%, #000 93%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%),
+      linear-gradient(180deg, transparent 0, #000 5%, #000 93%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* Tablet and mobile: the whole composition simply scales down with the viewport width
+   (same ratio, so the screen stays locked to the frame). No horizontal overflow is possible. */

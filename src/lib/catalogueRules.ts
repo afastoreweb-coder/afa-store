@@ -20,7 +20,8 @@ export function isBannerLive(b: Banner, now: Date = new Date()): boolean {
 export const liveBanners = (banners: Banner[], now?: Date): Banner[] =>
   banners.filter((b) => isBannerLive(b, now)).sort((a, b) => a.displayOrder - b.displayOrder)
 
-export const showBannerArrow = (b: Banner): boolean => b.showArrow && isValidDestination(b.destinationUrl)
+/** The call-to-action arrow only makes sense when the banner has a usable destination. */
+export const showBannerArrow = (b: Banner): boolean => isValidDestination(b.destinationUrl)
 
 /** Only published products are public. */
 export const isPublicProduct = (p: CatalogueProduct): boolean => p.publishStatus === 'published'

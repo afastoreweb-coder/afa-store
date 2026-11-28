@@ -13,10 +13,10 @@ import './SpecsSection.css'
 
 /** Burgundy product render from Supabase Storage (bucket: product-images). */
 const PHONE_URL =
-  'https://wbfrnfpxvvrfyxmbumvu.supabase.co/storage/v1/object/public/product-images/iphone-18-pro-max-burgundy.png'
+  ''
 /** YouTube review (privacy-friendly embed). The plain link is the fallback if embedding is disabled. */
-const REVIEW_EMBED = 'https://www.youtube-nocookie.com/embed/ku7MWOaPz6k'
-const REVIEW_LINK = 'https://youtu.be/ku7MWOaPz6k'
+const REVIEW_EMBED = ''
+const REVIEW_LINK = ''
 
 import { textIn } from '../lib/textMotion'
 import MaskLine from './MaskLine'
@@ -192,7 +192,7 @@ export default function SpecsSection({ sharedScene = false }: { sharedScene?: bo
                 </div>
               </div>
               <a className="s3-yt-link" href={REVIEW_LINK} target="_blank" rel="noopener noreferrer">
-                Trouble playing? Watch the review on YouTube
+                Video review will be available later
               </a>
             </div>
           </div>

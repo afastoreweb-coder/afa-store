@@ -1,0 +1,96 @@
+/* Announcement marquee: its own full-width row between the hero and the MacBook section. */
+.home-marquee {
+  --mq-gold: #e7bc32;
+  --mq-gold-hi: #f5d34a;
+  --mq-ink: #080808;
+  --mq-speed: 32s;
+
+  --mq-h: 54px;
+
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  height: var(--mq-h);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--mq-gold-hi) 0%, var(--mq-gold) 55%, #d4a61f 100%);
+  color: var(--mq-ink);
+  border-top: 1px solid rgba(8, 8, 8, 0.55);
+  border-bottom: 1px solid rgba(8, 8, 8, 0.55);
+  outline: none;
+}
+
+
+.home-marquee:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--mq-ink);
+}
+
+.home-marquee__track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: home-marquee-scroll var(--mq-speed) linear infinite;
+  will-change: transform;
+}
+
+.home-marquee:hover .home-marquee__track,
+.home-marquee:focus-within .home-marquee__track {
+  animation-play-state: paused;
+}
+
+.home-marquee__group {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex: 0 0 auto;
+  min-width: 100vw; /* each group fills the strip, so four items spread evenly on wide screens */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 clamp(20px, 3.6vw, 56px);
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--mq-ink);
+}
+
+.home-marquee__icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--mq-ink);
+}
+
+@keyframes home-marquee-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  .home-marquee { --mq-h: 50px; --mq-speed: 28s; }
+  .home-marquee__item { font-size: 16px; gap: 10px; }
+  .home-marquee__icon { width: 23px; height: 23px; }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .home-marquee { --mq-h: 46px; --mq-speed: 22s; }
+  .home-marquee__item { font-size: 14px; gap: 8px; padding: 0 22px; }
+  .home-marquee__icon { width: 20px; height: 20px; }
+}
+
+/* Reduced motion: no scrolling; the strip shows one static row that can be scrolled by hand */
+@media (prefers-reduced-motion: reduce) {
+  .home-marquee { overflow-x: auto; scrollbar-width: none; }
+  .home-marquee::-webkit-scrollbar { display: none; }
+  .home-marquee__track { animation: none; }
+  .home-marquee__group[aria-hidden='true'] { display: none; }
+}

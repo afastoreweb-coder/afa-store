@@ -111,25 +111,45 @@ export const HERO_MAX_SLOTS = 5
 
 // ---------------------------------------------------------------- promotional banners
 
-export type BannerCategory = 'iphone' | 'ipad' | 'mac' | 'watch' | 'airpods' | 'accessory' | 'general'
+
+export type BannerCategory =
+  | 'iphone'
+  | 'ipad'
+  | 'mac'
+  | 'watch'
+  | 'airpods'
+  | 'accessory'
+  | 'general'
+
+export interface BannerFeature {
+  label: string
+  description: string
+  icon: string
+}
 
 export interface Banner {
   id: string
   title: string
+  subtitle?: string
+  tagline?: string
   description?: string
-  /** main / desktop image */
-  imageUrl?: string
+
+  imageUrl: string
   mobileImageUrl?: string
-  imageAlt?: string
+  imageAlt: string
+
   category: BannerCategory
-  /** internal path ("/iphones") or full https URL; no destination = not clickable */
-  destinationUrl?: string
+  destinationUrl: string
+  buttonText: string
+
+  highlights: string[]
+  features: BannerFeature[]
+  storageOptions: string[]
+
   displayOrder: number
   active: boolean
   publishStatus: PublishStatus
-  /** circular gold arrow; only shown when there is a valid destination */
-  showArrow: boolean
-  /** ISO dates; both optional */
+
   startsAt?: string
   endsAt?: string
 }

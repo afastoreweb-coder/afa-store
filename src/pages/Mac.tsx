@@ -5,9 +5,9 @@ const spec = (label: string) => (p: { specs: { label: string; value: string }[] 
   p.specs.find((s) => s.label === label)?.value ?? ''
 
 const filters: CatalogueFilter[] = [
-  { id: 'family', label: 'Model', get: (p) => p.family },
-  { id: 'screen', label: 'Screen size', get: spec('Screen size') },
-  { id: 'chip', label: 'Chip', get: spec('Chip') },
+  { id: 'family', label: 'Model', allLabel: 'All Models', get: (p) => p.family },
+  { id: 'screen', label: 'Screen Size', allLabel: 'All Sizes', get: spec('Screen size') },
+  { id: 'chip', label: 'Chip', allLabel: 'All Chips', get: spec('Chip') },
 ]
 
 export default function Mac() {

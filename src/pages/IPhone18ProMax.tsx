@@ -8,7 +8,7 @@ import './IPhone18ProMax.css'
 
 /** Dark mode product image from Supabase Storage (bucket: product-images). */
 const PHONE_IMAGE_URL =
-  'https://wbfrnfpxvvrfyxmbumvu.supabase.co/storage/v1/object/public/product-images/iphone-18-pro-max-glacier-side.png'
+  ''
 
 /**
  * Light mode product image: the bottom part (phone, light and reflection, no text) of the light

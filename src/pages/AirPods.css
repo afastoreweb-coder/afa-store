@@ -1,0 +1,11 @@
+/* AirPods catalogue: tweaks on top of the shared catalogue look (see IPhones.css, the .ip-* classes).
+   AirPods and their case are small objects: more breathing room around the picture so they do not look oversized.
+   Only the picture window changes. Cards, filters, swatches and spec rows stay identical across all categories.
+   Desktop and tablet only: on phones every category uses the same 240px picture window from IPhones.css. */
+@media (min-width: 621px) {
+  .cat-airpods .ip-grid.is-dense .ip-img {
+    inset: 26px 34px 14px;
+    width: calc(100% - 68px);
+    height: calc(100% - 40px);
+  }
+}

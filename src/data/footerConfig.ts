@@ -1,11 +1,15 @@
 /**
  * Footer content in one place.
  *
- * - Link lists only contain pages that already exist in App.tsx. When you build My Account, My Orders,
- *   Help Center, Privacy Policy, Terms or Cookies, add them here and they appear automatically.
- * - Contact details and social profile URLs are NOT invented. Put the real ones in your .env file
- *   (see .env.example). Anything left empty is simply not shown (contact) or shown as an unlinked icon (social).
+ * Every link points to a page that exists in App.tsx. Pages that are not built yet (FAQs, Warranty,
+ * Delivery, Returns) send the visitor to the Contact Us page instead of a broken URL; the ?subject= value preselects
+ * the matching topic in the contact form. When one of those pages is built, change its `to` here.
+ * Contact details and social profiles live in contactDetails.ts.
  */
+import { BUSINESS, SOCIAL_LINKS } from './contactDetails'
+import { PRE_OWNED_PATH } from './routes'
+
+export type { SocialId } from './contactDetails'
 
 export interface FooterLink {
   label: string
@@ -13,69 +17,60 @@ export interface FooterLink {
 }
 
 export interface FooterGroup {
+  /** Used for element ids and class names. */
+  id: string
   title: string
   links: FooterLink[]
 }
 
 export const footerGroups: FooterGroup[] = [
   {
+    id: 'quick',
+    title: 'Quick Links',
+    links: [
+      { label: 'Home', to: '/' },
+      { label: 'About Us', to: '/about' },
+      { label: 'Contact Us', to: '/contact' },
+      { label: 'FAQs', to: '/contact' },
+    ],
+  },
+  {
+    id: 'shop',
     title: 'Shop',
     links: [
       { label: 'iPhones', to: '/iphones' },
-      { label: 'iPad', to: '/store/ipad' },
       { label: 'Mac', to: '/store/mac' },
+      { label: 'iPad', to: '/store/ipad' },
       { label: 'Apple Watch', to: '/store/apple-watch' },
       { label: 'AirPods', to: '/store/airpods' },
       { label: 'Accessories', to: '/store/accessories' },
-      { label: 'All Products', to: '/store' },
+      { label: 'Pre-Owned iPhones', to: PRE_OWNED_PATH },
     ],
   },
   {
-    title: 'Company',
-    links: [
-      { label: 'About AFA iPhone Store', to: '/about' },
-      { label: 'Product Comparison', to: '/compare' },
-    ],
-  },
-  {
-    title: 'Support',
+    id: 'support',
+    title: 'Customer Support',
     links: [
       { label: 'Contact Us', to: '/contact' },
-      { label: 'FAQs', to: '/support/faq' },
-      { label: 'Shipping & Returns', to: '/support/delivery-returns' },
-      { label: 'Warranty', to: '/support/warranty' },
+      { label: 'Warranty Information', to: '/contact?subject=warranty' },
+      { label: 'Delivery Information', to: '/contact?subject=order' },
+      { label: 'Returns & Support', to: '/contact?subject=warranty' },
     ],
   },
 ]
 
-/** Account links shown to visitors who are not signed in (signed-in visitors get Log Out instead). */
-export const accountLinks: FooterLink[] = [
-  { label: 'Log In', to: '/login' },
-  { label: 'Sign Up', to: '/signup' },
+/** Privacy Policy and Terms & Conditions already have routes (placeholder pages until the legal text is written). */
+export const legalLinks: FooterLink[] = [
+  { label: 'Privacy Policy', to: '/privacy' },
+  { label: 'Terms & Conditions', to: '/terms' },
 ]
 
-/** Privacy Policy / Terms of Service / Cookies. Empty on purpose: no legal pages exist yet. */
-export const legalLinks: FooterLink[] = []
-
-const env = import.meta.env
-const text = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
-/** Only real web addresses are accepted, so a typo in .env can never produce a javascript: link. */
-const webUrl = (v: unknown): string | undefined => {
-  const t = text(v)
-  return t && /^https?:\/\//i.test(t) ? t : undefined
-}
-
-export type SocialId = 'instagram' | 'facebook' | 'tiktok' | 'youtube'
-
-export const socialLinks: { id: SocialId; label: string; url?: string }[] = [
-  { id: 'instagram', label: 'Instagram', url: webUrl(env.VITE_SOCIAL_INSTAGRAM) },
-  { id: 'facebook', label: 'Facebook', url: webUrl(env.VITE_SOCIAL_FACEBOOK) },
-  { id: 'tiktok', label: 'TikTok', url: webUrl(env.VITE_SOCIAL_TIKTOK) },
-  { id: 'youtube', label: 'YouTube', url: webUrl(env.VITE_SOCIAL_YOUTUBE) },
-]
+export const socialLinks = SOCIAL_LINKS
 
 export const contactInfo = {
-  location: text(env.VITE_CONTACT_LOCATION),
-  email: text(env.VITE_CONTACT_EMAIL),
-  phone: text(env.VITE_CONTACT_PHONE),
+  location: `${BUSINESS.address}.`,
+  email: BUSINESS.email,
+  phone: BUSINESS.phoneDisplay,
+  phoneTel: BUSINESS.phoneTel,
+  mapsUrl: BUSINESS.mapsUrl,
 }

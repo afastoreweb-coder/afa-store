@@ -6,7 +6,6 @@ import { ArrowRight } from 'lucide-react'
 import { useCatalogue } from '../data/CatalogueContext'
 import { textIn } from '../lib/textMotion'
 import PhoneCarousel from './PhoneCarousel'
-import CarouselControls from './CarouselControls'
 import './MaskLine.css'
 
 const INTERVAL = 5000 // each phone stays centred for 5 seconds
@@ -202,15 +201,6 @@ export default function HeroSection({ ready = true }: HeroProps) {
 
         </motion.div>
       </div>
-
-      <CarouselControls
-        phones={heroPhones}
-        active={active}
-        autoplay={autoplay}
-        paused={paused}
-        onSelect={goTo}
-        onStep={step}
-      />
     </section>
   )
 }

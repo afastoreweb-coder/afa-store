@@ -10,7 +10,6 @@ interface Props {
   offset: number
   dx: number
   reduced: boolean
-  /** Live finger / mouse drag in px (0 at rest). The row follows it, then snaps. */
   drag: number
   dragging: boolean
   onSelect: () => void
@@ -63,12 +62,26 @@ export default function PhoneSlide({
   const abs = Math.abs(offset)
   const center = offset === 0
 
-  // Continuous position: equals the old integer offset at rest, and slides smoothly while dragging.
   const fo = offset + (dx ? drag / dx : 0)
   const af = Math.abs(fo)
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.min(Math.max(t, 0), 1)
-  const scale = af < 1 ? lerp(1, 0.72, af) : lerp(0.72, 0.58, af - 1)
-  const opacity = af < 1 ? lerp(1, 0.65, af) : lerp(0.65, 0.25, af - 1)
+
+  const lerp = (a: number, b: number, t: number) =>
+    a + (b - a) * Math.min(Math.max(t, 0), 1)
+
+  // Carousel position scaling
+  const scale =
+    af < 1
+      ? lerp(1, 0.72, af)
+      : lerp(0.72, 0.58, af - 1)
+
+  // Individual image scaling to compensate for transparent padding
+  const imageScale = phone.imageScale ?? 1
+
+  const opacity =
+    af < 1
+      ? lerp(1, 0.65, af)
+      : lerp(0.65, 0.25, af - 1)
+
   const bright = lerp(1, 0.55, af)
   const sat = lerp(1, 0.8, af)
 
@@ -107,10 +120,20 @@ export default function PhoneSlide({
         reduced || dragging
           ? { duration: 0 }
           : {
-              // Spring for the movement (feels physical), calm tween for fade and dimming.
-              default: { type: 'spring', stiffness: 150, damping: 22, mass: 0.9 },
-              opacity: { duration: 0.6, ease: [0.22, 0.8, 0.2, 1] },
-              filter: { duration: 0.6, ease: [0.22, 0.8, 0.2, 1] },
+              default: {
+                type: 'spring',
+                stiffness: 150,
+                damping: 22,
+                mass: 0.9,
+              },
+              opacity: {
+                duration: 0.6,
+                ease: [0.22, 0.8, 0.2, 1],
+              },
+              filter: {
+                duration: 0.6,
+                ease: [0.22, 0.8, 0.2, 1],
+              },
             }
       }
       style={{ zIndex: 10 - abs }}
@@ -130,6 +153,9 @@ export default function PhoneSlide({
               decoding="async"
               onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}
+              style={{
+                transform: `scale(${imageScale})`,
+              }}
             />
           </>
         ) : (

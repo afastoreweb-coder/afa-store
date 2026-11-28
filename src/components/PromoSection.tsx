@@ -12,7 +12,7 @@ import './PromoSection.css'
  * Original iPhone promotional image hosted in Supabase Storage.
  * Keep this as a plain URL, not a Markdown link.
  */
-const PROMO_IMAGE_URL ='https://wbfrnfpxvvrfyxmbumvu.supabase.co/storage/v1/object/public/product-images/iphone-feature-banner.png'
+const PROMO_IMAGE_URL =''
 /** The Learn more button opens the dedicated iPhone 18 Pro Max video page. */
 const PROMO_LINK = IPHONE_18_PRO_MAX_PATH
 

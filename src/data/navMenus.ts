@@ -1,3 +1,5 @@
+import { PRE_OWNED_PATH } from './routes'
+
 export interface NavLinkItem {
   label: string
   to: string
@@ -12,11 +14,12 @@ export interface NavGroup {
 export const primaryLinks: NavLinkItem[] = [
   { label: 'Home', to: '/' },
   { label: 'iPhones', to: '/iphones' },
-  { label: 'iPad', to: '/store/ipad' },
   { label: 'Mac', to: '/store/mac' },
+  { label: 'iPad', to: '/store/ipad' },
   { label: 'Apple Watch', to: '/store/apple-watch' },
   { label: 'AirPods', to: '/store/airpods' },
   { label: 'Accessories', to: '/store/accessories' },
+  { label: 'Pre-Owned', to: PRE_OWNED_PATH },
   { label: 'Contact Us', to: '/contact' },
 ]
 

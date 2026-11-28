@@ -1,0 +1,187 @@
+/* =========================================================
+   "View all Apple products." showcase (home page).
+   Always the dark AFA look, even in the light theme: the tokens below are scoped to this section only.
+   Card styling itself comes from the shared .ip-* classes (IPhones.css) and is only re-skinned here.
+========================================================= */
+.aps {
+  --bg: #0a0a0a;
+  --sf: #141414;
+  --tx: #f5f2ea;
+  --tx2: #a7a393;
+  --bd: #2c2a22;
+  --ac: #f2b81c;
+  --ac-rgb: 242, 184, 28;
+  --on: #0a0a0a;
+  --btn-glass: rgba(255, 255, 255, 0.05);
+  --glass-bd: #2e2e2e;
+  --glass-hi: rgba(255, 255, 255, 0.1);
+  --glass-sh: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+  position: relative;
+  width: 100%;
+  background: #0a0a0a;
+  color: var(--tx);
+  padding: clamp(28px, 4vw, 56px) 0 clamp(32px, 4vw, 52px);
+  overflow: hidden;
+}
+.aps__inner {
+  width: min(1280px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3.4vw, 40px);
+}
+
+/* ---------- heading ---------- */
+.aps__title {
+  margin: 0 0 clamp(20px, 2.6vw, 32px);
+  text-align: center;
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #fff;
+}
+.aps__title span { color: var(--ac); font-weight: 700; }
+
+/* ---------- category tiles ---------- */
+.aps__tiles {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1fr;
+  gap: clamp(8px, 1.1vw, 14px);
+  align-items: stretch;
+  margin-bottom: clamp(20px, 2.6vw, 32px);
+}
+.aps__tile {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 8px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--bd);
+  background: linear-gradient(180deg, #151515, #0d0d0d);
+  color: var(--tx);
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+.aps__tile:hover { transform: translateY(-3px); border-color: rgba(var(--ac-rgb), 0.55); }
+.aps__tile.is-active {
+  border-color: var(--ac);
+  background: linear-gradient(180deg, #1c1707, #0f0d05);
+  box-shadow: 0 0 0 1px rgba(var(--ac-rgb), 0.5), 0 0 26px rgba(var(--ac-rgb), 0.28);
+}
+.aps__tile:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+.aps__tile-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(64px, 7vw, 96px);
+  overflow: hidden;
+}
+/* Absolutely filling a fixed box: every image gets the same window, scaled with object-fit: contain, never overflowing. */
+.aps__tile-img img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.3s ease;
+}
+.aps__tile:hover .aps__tile-img img { transform: scale(1.06); }
+.aps__tile-name { font-size: clamp(13px, 1.25vw, 16px); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ---------- carousel ----------
+   The viewport is exactly as wide as the content box (no negative margins, no horizontal padding), so the
+   clip edge sits on the container edge. Slide width = (viewport - gaps) / cards-per-page, set from --n.
+   Every flex/grid ancestor of a card has min-width:0 so card content (nowrap specs, swatches) can never
+   force a card wider than its slide. */
+.aps__carousel { position: relative; width: 100%; min-width: 0; }
+.aps__viewport { width: 100%; min-width: 0; overflow: hidden; padding: 8px 0; } /* vertical room for the hover lift */
+.aps__track {
+  --gap: clamp(12px, 1.4vw, 18px);
+  display: flex;
+  width: 100%;
+  gap: var(--gap);
+  transform: translateX(calc(var(--start) * -1 * (100% + var(--gap)) / var(--n)));
+  transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.28, 1);
+  will-change: transform;
+}
+.aps__slide {
+  flex: 0 0 calc((100% - var(--gap) * (var(--n) - 1)) / var(--n));
+  width: calc((100% - var(--gap) * (var(--n) - 1)) / var(--n));
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+}
+.aps__cardwrap { display: flex; flex: 1 1 0; width: 100%; min-width: 0; cursor: pointer; }
+.aps__cardwrap > .ip-card { flex: 1 1 0; width: 100%; min-width: 0; }
+.aps .ip-body { min-width: 0; }
+
+/* ---------- card skin: charcoal, grey border, compact ---------- */
+.aps .ip-card {
+  background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+  border: 1px solid #2e2e2e;
+  border-radius: 18px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.aps .ip-card:hover, .aps .ip-card:focus-within { border-color: rgba(var(--ac-rgb), 0.5); }
+.aps .ip-media { height: clamp(170px, 15vw, 205px); }
+.aps .ip-body { padding: 4px 16px 16px; }
+.aps .ip-name { font-size: clamp(16px, 1.45vw, 19px); gap: 8px; color: #fff; }
+.aps .ip-desc { font-size: 13px; line-height: 1.4; min-height: 3.9em; margin-top: 6px; }
+.aps .ip-price { font-size: clamp(17px, 1.5vw, 20px); margin-top: 10px; color: #fff; }
+.aps .ip-swatches { gap: 10px; margin-top: 12px; }
+.aps .ip-swatch { width: 24px; height: 24px; }
+.aps .ip-swatch.is-active { box-shadow: 0 0 0 2px #0f0f0f, 0 0 0 4px var(--ac); }
+.aps .ip-specs { margin-top: 14px; font-size: 11.5px; padding-top: 12px; border-top: 1px solid #242424; }
+.aps .ip-specs li { padding: 0 6px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.aps .ip-specs li:first-child { flex-shrink: 1; }
+.aps .ip-specs svg { width: 14px; height: 14px; }
+.aps .ip-heart { top: 10px; right: 10px; }
+.aps .ip-wa { right: 10px; bottom: 8px; }
+
+/* ---------- arrows + dots ---------- */
+.aps__nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px; }
+.aps__arrow {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--ac); background: transparent; color: var(--ac); cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.aps__arrow:hover { background: var(--ac); color: #0a0a0a; transform: scale(1.06); }
+.aps__arrow:focus-visible, .aps__dot:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+.aps__dots { display: flex; align-items: center; gap: 10px; }
+.aps__dot {
+  width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: #4a4a4a; cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.aps__dot:hover { background: #7a7a7a; }
+.aps__dot.is-active { background: var(--ac); transform: scale(1.25); }
+
+/* ---------- loading / empty / error ---------- */
+.aps__state {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 56px 16px; text-align: center; color: var(--tx2);
+  border: 1px dashed #2e2e2e; border-radius: 18px; background: #0f0f0f;
+}
+.aps__state p { margin: 0; font-size: 15px; }
+.aps__spin { animation: aps-spin 1s linear infinite; color: var(--ac); }
+@keyframes aps-spin { to { transform: rotate(360deg); } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .aps__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aps .ip-media { height: 200px; }
+}
+@media (max-width: 639px) {
+  .aps__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aps .ip-media { height: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aps__track, .aps__tile, .aps__tile-img img, .aps__arrow { transition: none; }
+  .aps__spin { animation: none; }
+}

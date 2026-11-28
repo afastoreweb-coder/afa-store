@@ -5,7 +5,7 @@ import './IPhoneFoldSection.css'
 
 /** Original iPhone Fold poster, hosted in Supabase Storage. Shown as ONE complete, unchanged image. */
 const POSTER_URL =
-  'https://wbfrnfpxvvrfyxmbumvu.supabase.co/storage/v1/object/public/product-images/iphone-fold-hero-poster.png'
+  ''
 
 /** Natural size of the poster (3:2). Lets the browser reserve its height before it loads. */
 const POSTER_WIDTH = 1536

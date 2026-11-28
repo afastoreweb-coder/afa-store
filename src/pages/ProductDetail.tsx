@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Heart, MessageCircle } from 'lucide-react'
+import { Heart, ImageOff, MessageCircle } from 'lucide-react'
 import ProductGrid from '../components/ProductGrid'
-import { EMBLEM_512 } from '../components/Logo'
 import { useAuth } from '../context/AuthContext'
 import { useCatalogue } from '../data/CatalogueContext'
 import { CATEGORY_LINK, hasConfirmedPrice, PRICE_SOON, relatedProducts, type Product } from '../data/products'
@@ -10,7 +9,7 @@ import { formatPrice } from '../data/iphones'
 import { rememberWishlistIntent, useWishlist } from '../lib/wishlist'
 import { buildWhatsAppUrl, whatsappNumber } from '../lib/whatsapp'
 
-/** Generic product page for every iPhone / Mac that has no dedicated page. Only shows data the shop has supplied. */
+/** One product page for every category (iPhone, Mac, iPad, Apple Watch, AirPods, Accessories). Only shows data the shop has supplied. */
 export default function ProductDetail({ product }: { product: Product }) {
   const { user } = useAuth()
   const { allProducts } = useCatalogue()
@@ -64,15 +63,19 @@ export default function ProductDetail({ product }: { product: Product }) {
             />
           ) : (
             <div className="pd-placeholder">
-              <img src={EMBLEM_512} width={240} height={225} alt="" decoding="async" draggable={false} />
+              <ImageOff aria-hidden="true" />
               <span>Image coming soon</span>
             </div>
           )}
         </div>
 
         <div className="pd-info">
+          <p className="pd-eyebrow">
+            <span>{[CATEGORY_LINK[product.kind].label, product.family].filter(Boolean).join(' · ')}</span>
+            {product.isNew && <span className="pc-new">New</span>}
+          </p>
           <h1>{product.name}</h1>
-          <p className="pd-sub">{product.subtitle}</p>
+          {product.subtitle && <p className="pd-sub">{product.subtitle}</p>}
           <p className="pd-price">{hasConfirmedPrice(product) ? `From ${formatPrice(product.price)}` : PRICE_SOON}</p>
 
           {colours.length > 0 && (
@@ -122,15 +125,30 @@ export default function ProductDetail({ product }: { product: Product }) {
             </button>
           </div>
 
-          <h2 className="pd-h2">Specifications</h2>
-          <dl className="pd-specs">
-            {product.specs.map((s) => (
-              <div key={s.label}>
-                <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {product.specs.length > 0 && (
+            <ul className="pd-highlights" aria-label="Key specifications">
+              {product.specs.slice(0, 3).map((s) => (
+                <li key={s.label}>
+                  <span>{s.label}</span>
+                  <strong>{s.value}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {product.specs.length > 3 && (
+            <>
+              <h2 className="pd-h2">Specifications</h2>
+              <dl className="pd-specs">
+                {product.specs.map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.label}</dt>
+                    <dd>{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
         </div>
       </div>
 

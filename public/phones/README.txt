@@ -13,3 +13,5 @@ Image requirements
 
 If a file is missing, that slide keeps showing the built-in drawn phone.
 With no hero phones configured, five neutral drawn placeholder phones are shown (no model names).
+
+Contact Us page: the hero image is /public/hero/contact-iphone-hero.jpg (black background, about 2:1). Replace that file to change it.

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown, Heart, LogOut, Menu, Search, User, X } from 'lucide-react'
 import Logo from './Logo'
-import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
 import { dropdownMenus, primaryLinks } from '../data/navMenus'
 import { IPHONE_18_PRO_MAX_PATH, IPHONE_FOLD_PATH } from '../data/routes'
@@ -131,7 +130,6 @@ export default function Navbar() {
             <User size={20} />
           </Link>
         )}
-        <ThemeToggle />
         <button
           ref={burgerRef}
           type="button"

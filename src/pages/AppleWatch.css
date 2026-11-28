@@ -1,0 +1,14 @@
+/* Apple Watch catalogue: tweaks on top of the shared catalogue look (see IPhones.css, the .ip-* classes).
+   Watch renders are tall and narrow: a taller picture window and a little less side padding.
+   Only the picture window changes. Cards, filters, swatches and spec rows stay identical across all categories.
+   Desktop and tablet only: on phones every category uses the same 240px picture window from IPhones.css. */
+@media (min-width: 621px) {
+  .cat-watch .ip-grid.is-dense .ip-media {
+    height: clamp(210px, 19vw, 260px);
+  }
+  .cat-watch .ip-grid.is-dense .ip-img {
+    inset: 16px 28px 8px;
+    width: calc(100% - 56px);
+    height: calc(100% - 24px);
+  }
+}

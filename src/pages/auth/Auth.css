@@ -1,0 +1,195 @@
+/* Authentication pages (Login, Sign Up, Forgot Password).
+   Built only from the site's theme tokens (--bg, --sf, --tx, --tx2, --bd, --ac, --on), so the dark/light toggle keeps working. */
+
+.afa-auth {
+  --afa-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100svh - 68px);
+  padding: clamp(16px, 3vw, 36px) clamp(16px, 4vw, 48px) clamp(32px, 5vw, 64px);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Warm-gold lighting: soft pools of light and two thin curved highlights, all CSS. */
+.afa-auth-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.afa-auth-glow::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 45% at 8% 30%, rgba(var(--ac-rgb), 0.2), transparent 70%),
+    radial-gradient(55% 40% at 95% 70%, rgba(var(--ac-rgb), 0.16), transparent 70%),
+    radial-gradient(40% 30% at 50% 0%, rgba(var(--ac-rgb), 0.08), transparent 75%);
+}
+.afa-auth-glow::after {
+  content: ''; position: absolute; left: -12%; right: -12%; bottom: -28%; height: 62%;
+  border-radius: 50%; border-top: 1px solid rgba(var(--ac-rgb), 0.55);
+  box-shadow: 0 -18px 60px rgba(var(--ac-rgb), 0.22), inset 0 24px 60px rgba(var(--ac-rgb), 0.08);
+  transform: rotate(-4deg);
+}
+
+.afa-auth-inner { position: relative; width: min(100%, 440px); margin: 0 auto; display: flex; flex-direction: column; gap: clamp(14px, 2vw, 22px); }
+.afa-auth-inner--wide { width: min(100%, 520px); }
+.afa-auth-back {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 4px;
+  font-size: 14px; font-weight: 500; color: var(--tx2); transition: color 0.2s;
+}
+.afa-auth-back:hover { color: var(--ac); }
+
+/* ---- Card ---- */
+.afa-auth-card {
+  width: 100%;
+  padding: clamp(24px, 4vw, 36px) clamp(18px, 4vw, 34px) clamp(22px, 3vw, 30px);
+  border: 1px solid rgba(var(--ac-rgb), 0.3); border-radius: 28px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--sf) 82%, transparent), color-mix(in srgb, var(--bg) 88%, transparent));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(var(--ac-rgb), 0.18);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+
+.afa-auth-brand { display: grid; justify-items: center; gap: 6px; margin-bottom: 14px; }
+.afa-auth-brand img { width: 52px; height: auto; aspect-ratio: 96 / 90; object-fit: contain; filter: drop-shadow(0 0 12px rgba(var(--ac-rgb), 0.4)); }
+.afa-auth-brand-sub { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tx); }
+
+.afa-auth-title { margin: 0; text-align: center; font-family: var(--afa-display); font-weight: 500; font-size: clamp(30px, 6vw, 38px); line-height: 1.12; letter-spacing: -0.01em; }
+.afa-gold { color: var(--ac); }
+.afa-auth-sub { margin: 12px auto 22px; max-width: 34ch; text-align: center; font-size: 15px; line-height: 1.55; color: var(--tx2); }
+.afa-auth-inner--wide .afa-auth-sub { max-width: 40ch; margin: 8px auto 16px; }
+.afa-auth-inner--wide .afa-auth-brand { gap: 4px; margin-bottom: 6px; }
+
+/* ---- Form ---- */
+.afa-form { display: flex; flex-direction: column; gap: 14px; }
+.afa-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.afa-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.afa-field { min-width: 0; }
+.afa-input-wrap {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px;
+  border: 1px solid var(--bd); border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.afa-input-wrap:hover { border-color: rgba(var(--ac-rgb), 0.5); }
+.afa-input-wrap:focus-within { border-color: var(--ac); box-shadow: 0 0 0 3px rgba(var(--ac-rgb), 0.22); }
+.afa-field.has-error .afa-input-wrap { border-color: #e5484d; }
+.afa-field.has-error .afa-input-wrap:focus-within { box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.25); }
+.afa-input-icon { flex: none; color: var(--tx2); }
+.afa-input {
+  flex: 1; min-width: 0; height: 50px; padding: 0; border: 0; outline: none; background: transparent;
+  color: var(--tx); font: inherit; font-size: 16px; /* 16px stops iOS zooming into the field */
+}
+/* The focus ring belongs to .afa-input-wrap (:focus-within above). The global `:focus-visible` rule in global.css has the same
+   specificity as `.afa-input`, so whichever stylesheet loaded last won and the input showed its own square outline inside the ring. */
+.afa-input:focus, .afa-input:focus-visible { outline: none; }
+.afa-input::placeholder { color: var(--tx2); opacity: 0.85; }
+.afa-input:-webkit-autofill { -webkit-text-fill-color: var(--tx); transition: background-color 9999s ease-out; }
+.afa-field-error { margin: 6px 4px 0; font-size: 13px; line-height: 1.4; color: #ff6b6f; }
+:root[data-theme='light'] .afa-field-error, :root[data-theme='light'] .afa-form-error { color: #c4262b; }
+.afa-form-error {
+  margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; color: #ff8a8e;
+  background: rgba(229, 72, 77, 0.1); border: 1px solid rgba(229, 72, 77, 0.45);
+}
+.afa-form-success {
+  color: #36c98f;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  padding: 12px 14px;
+  border: 1px solid rgba(54, 201, 143, 0.25);
+  border-radius: 10px;
+  background: rgba(54, 201, 143, 0.07);
+}
+
+
+.afa-eye { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: 50%; background: none; color: var(--tx2); transition: color 0.2s, background 0.2s; }
+.afa-eye:hover { color: var(--ac); background: rgba(var(--ac-rgb), 0.1); }
+
+/* Phone country picker: native <select> over a flag + chevron face */
+.afa-country { position: relative; flex: none; display: flex; align-items: center; gap: 8px; }
+.afa-country select { position: absolute; inset: -14px -8px -14px -10px; opacity: 0; cursor: pointer; font-size: 16px; }
+.afa-country-face { display: inline-flex; align-items: center; gap: 4px; color: var(--tx2); pointer-events: none; }
+.afa-flag { font-size: 18px; line-height: 1; }
+.afa-dial { color: var(--tx); font-size: 15px; font-weight: 500; pointer-events: none; }
+.afa-country:focus-within .afa-country-face { color: var(--ac); }
+.afa-country select:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; border-radius: 8px; opacity: 0; }
+
+/* Remember me / terms checkbox */
+.afa-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.afa-check { position: relative; display: inline-flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--tx); cursor: pointer; }
+.afa-check input { position: absolute; opacity: 0; width: 20px; height: 20px; margin: 0; cursor: pointer; }
+.afa-check-box {
+  flex: none; position: relative; width: 20px; height: 20px; margin-top: 1px; border-radius: 6px;
+  border: 1px solid var(--bd); background: color-mix(in srgb, var(--bg) 70%, transparent); transition: 0.2s;
+}
+.afa-check input:checked + .afa-check-box { background: var(--ac); border-color: var(--ac); }
+.afa-check input:checked + .afa-check-box::after {
+  content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+  border: solid var(--on); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.afa-check input:focus-visible + .afa-check-box { outline: 2px solid var(--ac); outline-offset: 3px; }
+
+.afa-link { color: var(--ac); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; transition: filter 0.2s; }
+.afa-link:hover { filter: brightness(1.15); }
+
+/* Gold button */
+.afa-gold-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px;
+  padding: 0 24px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 800; letter-spacing: 0.01em;
+  color: var(--on); background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 78%, #fff), var(--ac));
+  box-shadow: 0 10px 28px rgba(var(--ac-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+.afa-gold-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(var(--ac-rgb), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35); filter: brightness(1.05); }
+.afa-gold-btn:active:not(:disabled) { transform: translateY(0) scale(0.99); }
+.afa-gold-btn:disabled { opacity: 0.7; cursor: progress; }
+.afa-gold-btn:focus-visible { outline: 2px solid var(--tx); outline-offset: 3px; border-radius: 999px; }
+.afa-gold-btn svg { transition: transform 0.2s; }
+.afa-gold-btn:hover:not(:disabled) svg:not(.afa-spin) { transform: translateX(3px); }
+.afa-spin { animation: afa-spin 0.9s linear infinite; }
+@keyframes afa-spin { to { transform: rotate(360deg); } }
+
+/* Divider + social buttons */
+.afa-divider { display: flex; align-items: center; gap: 14px; margin: 4px 0; font-size: 13px; color: var(--tx2); }
+.afa-divider::before, .afa-divider::after { content: ''; flex: 1; height: 1px; background: var(--bd); }
+.afa-divider--link { justify-content: center; }
+.afa-back-login { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.afa-social { display: grid; gap: 12px; }
+.afa-social-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; padding: 0 20px;
+  border-radius: 14px; border: 1px solid var(--bd); background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--tx); font-size: 16px; font-weight: 600; transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.afa-social-btn:hover:not(:disabled) { border-color: rgba(var(--ac-rgb), 0.7); background: rgba(var(--ac-rgb), 0.07); }
+.afa-social-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.afa-social-btn[aria-busy='true'] { cursor: progress; }
+.afa-social-btn:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; border-radius: 14px; }
+
+.afa-switch { margin: 6px 0 0; text-align: center; font-size: 15px; color: var(--tx2); }
+.afa-switch a { color: var(--ac); font-weight: 800; }
+.afa-switch a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Password requirements */
+
+/* Information panel */
+.afa-panel { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid var(--bd); border-radius: 14px; background: color-mix(in srgb, var(--bg) 55%, transparent); color: var(--tx2); }
+.afa-panel svg { flex: none; margin-top: 1px; }
+.afa-panel p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Trust row under the login card */
+.afa-trust {
+  list-style: none; margin: clamp(6px, 2vw, 18px) 0 0; padding: 0; width: 100%;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center;
+}
+.afa-trust li { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 4px 12px; color: var(--ac); }
+.afa-trust li + li { border-left: 1px solid var(--bd); }
+.afa-trust strong { margin-top: 6px; font-size: 14px; color: var(--tx); }
+.afa-trust span { font-size: 12.5px; line-height: 1.4; color: var(--tx2); }
+
+@media (max-width: 480px) {
+  .afa-grid-2 { grid-template-columns: 1fr; }
+  .afa-auth-card { border-radius: 24px; }
+  .afa-trust li { padding: 4px 6px; }
+  .afa-trust span { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .afa-auth *, .afa-auth *::before, .afa-auth *::after { transition: none !important; }
+  .afa-spin { animation-duration: 2.4s; } /* keep a slow spinner so "loading" is still visible */
+}

@@ -1,0 +1,146 @@
+
+/* ── AFA Store physical shop sales ─────────────────────────────────────── */
+.afa-sales { color: var(--a-tx, #f4f4f4); }
+.afa-sales-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:0 0 18px; }
+.afa-sales-heading h2 { margin:0; font-size:22px; font-weight:700; letter-spacing:-.4px; }
+.afa-sales-heading h2 span { display:inline-flex; margin-left:12px; padding:5px 11px; border:1px solid rgba(231,190,53,.36); border-radius:20px; color:#f0ca45; background:rgba(218,174,28,.12); font-size:11px; font-weight:600; vertical-align:middle; }
+.afa-sales-heading p { margin:7px 0 0; color:var(--a-tx2,#a4a4a4); font-size:13px; }
+.afa-primary,.afa-secondary { min-height:42px; padding:0 17px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:650; cursor:pointer; }
+.afa-primary { color:#15110a; border:1px solid #e9c64b; background:linear-gradient(135deg,#f5d65b,#e9b92e); }
+.afa-primary:hover { filter:brightness(1.06); }
+.afa-primary:disabled { opacity:.55; cursor:not-allowed; }
+.afa-secondary { color:#e9e9e9; border:1px solid #303030; background:#171717; }
+.afa-sales-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.afa-sales-stats article { min-width:0; min-height:78px; display:flex; align-items:center; gap:13px; padding:12px 14px; border:1px solid #252525; border-radius:14px; background:linear-gradient(135deg,#101010,#090909); }
+.afa-stat-icon { width:49px; height:49px; flex:none; display:grid; place-items:center; border-radius:50%; }
+.afa-stat-icon svg { width:24px; height:24px; }
+.afa-stat-icon.gold { color:#f2ca42; background:rgba(220,177,34,.16); border:1px solid rgba(220,177,34,.14); }
+.afa-stat-icon.green { color:#36d879; background:rgba(35,190,98,.15); }
+.afa-sales-stats small { display:block; margin-bottom:5px; color:#c3c3c3; font-size:12px; }
+.afa-sales-stats strong { display:block; color:#f5f5f5; font-size:19px; font-weight:700; white-space:nowrap; }
+.afa-sales-tabs { display:flex; gap:24px; border-bottom:1px solid #252525; margin:8px 0 0; }
+.afa-sales-tabs button { min-height:45px; padding:0 10px; color:#aaa; border:0; border-bottom:2px solid transparent; background:none; cursor:pointer; font-size:13px; }
+.afa-sales-tabs button.active { color:#f1cd4c; border-bottom-color:#efc83d; font-weight:650; }
+.afa-sales-table-card,.afa-summary { border:1px solid #242424; border-radius:14px; background:#080808; overflow:hidden; }
+.afa-sales-toolbar { display:flex; align-items:center; gap:10px; padding:13px; }
+.afa-sales-toolbar label { min-width:200px; flex:1; height:39px; display:flex; align-items:center; gap:9px; padding:0 11px; border:1px solid #303030; border-radius:9px; background:#141414; color:#aaa; }
+.afa-sales-toolbar input { min-width:0; width:100%; border:0; outline:0; color:#eee; background:transparent; font:inherit; font-size:12px; }
+.afa-sales-toolbar select,.afa-summary-head select { height:39px; padding:0 28px 0 12px; border:1px solid #303030; border-radius:9px; background:#141414; color:#eee; }
+.afa-sales-toolbar>button { height:39px; padding:0 13px; display:flex; align-items:center; gap:7px; border:1px solid rgba(220,177,34,.4); border-radius:9px; background:rgba(220,177,34,.14); color:#f1ca45; cursor:pointer; }
+.afa-sales-toolbar>button:disabled { opacity:.4; cursor:not-allowed; }
+.afa-table-wrap { width:100%; overflow-x:auto; }
+.afa-table-wrap table { width:100%; border-collapse:collapse; min-width:850px; font-size:12px; }
+.afa-table-wrap th { padding:11px 12px; text-align:left; white-space:nowrap; color:#c8c8c8; background:#141414; font-weight:600; }
+.afa-table-wrap td { padding:11px 12px; border-top:1px solid #171717; color:#ddd; white-space:nowrap; }
+.afa-table-wrap tbody tr:hover { background:#111; }
+.afa-table-wrap td b { color:#f4f4f4; font-weight:650; }
+.afa-table-wrap td strong { display:block; color:#f2f2f2; }
+.afa-table-wrap td small { display:block; margin-top:3px; color:#969696; font-size:11px; }
+.afa-sales-pagination { min-height:51px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 14px; color:#aaa; font-size:12px; }
+.afa-sales-pagination>div { display:flex; align-items:center; gap:8px; }
+.afa-sales-pagination button { width:31px; height:31px; display:grid; place-items:center; border:1px solid #292929; border-radius:8px; color:#ddd; background:#151515; cursor:pointer; }
+.afa-sales-pagination button:disabled { opacity:.35; cursor:not-allowed; }
+.afa-sales-pagination svg { width:16px; }
+.afa-empty { min-height:180px; padding:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:#999; text-align:center; font-size:13px; }
+.afa-empty svg { color:#d7b33a; }
+.afa-empty button { padding:7px 14px; border:1px solid #444; border-radius:8px; color:#eee; background:#191919; cursor:pointer; }
+.afa-sales-notice { display:flex; align-items:center; gap:9px; margin:12px 0; padding:11px 13px; border:1px solid rgba(45,190,105,.3); border-radius:10px; color:#58dc8a; background:rgba(45,190,105,.08); font-size:13px; }
+.afa-sales-notice button { margin-left:auto; display:grid; place-items:center; border:0; color:inherit; background:none; cursor:pointer; }
+.afa-summary { padding:18px; margin-top:14px; }
+.afa-summary-head { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.afa-summary-head h3 { margin:0; font-size:17px; }
+.afa-summary-head p { margin:6px 0 0; color:#999; font-size:12px; }
+.afa-summary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.afa-summary-grid article { padding:17px; border:1px solid #292929; border-radius:12px; background:#111; }
+.afa-summary-grid small { display:block; margin-bottom:9px; color:#aaa; font-size:12px; }
+.afa-summary-grid strong { font-size:20px; }
+.afa-retention { margin:17px 0 0; color:#888; font-size:11px; }
+.afa-modal-backdrop { position:fixed; inset:0; z-index:1200; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.78); backdrop-filter:blur(5px); }
+.afa-sale-modal { width:min(510px,100%); max-height:min(90vh,850px); overflow:auto; border:1px solid rgba(222,183,53,.42); border-radius:16px; background:#0b0b0b; box-shadow:0 24px 80px #000; }
+.afa-sale-modal>header,.afa-sale-modal>footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-bottom:1px solid #252525; }
+.afa-sale-modal>header h3 { margin:0; font-size:18px; }
+.afa-sale-modal>header p { margin:5px 0 0; color:#999; font-size:12px; }
+.afa-sale-modal>header>button { display:grid; place-items:center; border:0; color:#aaa; background:none; cursor:pointer; }
+.afa-sale-modal>footer { justify-content:flex-end; border-top:1px solid #252525; border-bottom:0; }
+.afa-form { display:grid; gap:13px; padding:18px; }
+.afa-form label { display:grid; gap:7px; color:#ddd; font-size:12px; font-weight:600; }
+.afa-form label i { display:inline; color:#efc947; font-style:normal; }
+.afa-form input,.afa-form select,.afa-form textarea { width:100%; min-height:39px; box-sizing:border-box; padding:9px 11px; border:1px solid #333; border-radius:9px; outline:none; color:#eee; background:#151515; font:inherit; font-weight:400; }
+.afa-form textarea { min-height:72px; resize:vertical; }
+.afa-form input:focus,.afa-form select:focus,.afa-form textarea:focus { border-color:#c8a52d; }
+.afa-form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.afa-stock-hint { margin-top:-7px; color:#9b9b9b; font-size:11px; }
+.afa-stock-hint b { color:#52d887; }
+.afa-total { display:flex; justify-content:space-between; padding:13px; border:1px solid #303030; border-radius:10px; background:#141414; color:#ccc; font-size:13px; }
+.afa-total b { color:#f4cf4c; font-size:16px; }
+.afa-form-error { display:flex; align-items:center; gap:7px; margin:0; color:#ff8585; font-size:12px; }
+@media(max-width:1050px) { .afa-sales-stats,.afa-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:680px) {
+ .afa-sales-heading { align-items:flex-start; flex-direction:column; }
+ .afa-sales-heading h2 { font-size:19px; }
+ .afa-sales-heading h2 span { margin:7px 0 0; }
+ .afa-sales-stats,.afa-summary-grid { grid-template-columns:1fr 1fr; gap:8px; }
+ .afa-sales-stats article { padding:10px; gap:9px; }
+ .afa-stat-icon { width:38px; height:38px; }
+ .afa-sales-stats strong { font-size:14px; }
+ .afa-sales-toolbar { flex-wrap:wrap; }
+ .afa-sales-toolbar label { flex-basis:100%; }
+ .afa-form-row { grid-template-columns:1fr; }
+ .afa-summary-head { align-items:flex-start; flex-direction:column; }
+}
+
+/* Monthly financial reporting — additive styles, retaining the existing AFA dark/gold system. */
+.afa-add-shop-sale { color:#000 !important; }
+.afa-add-shop-sale svg,.afa-add-shop-sale span { color:#000 !important; stroke:#000; }
+.afa-monthly-summary { margin-top:14px; padding:18px; }
+.afa-monthly-summary .afa-summary-head { align-items:center; }
+.afa-monthly-summary .afa-month-filters { display:flex; align-items:flex-end; flex-wrap:wrap; gap:9px; margin:17px 0; }
+.afa-month-filters label { display:grid; gap:5px; color:#aaa; font-size:11px; }
+.afa-month-filters select,.afa-month-filters input { height:38px; min-width:145px; padding:0 10px; border:1px solid #303030; border-radius:9px; color:#eee; background:#141414; }
+.afa-report-button,.afa-refresh-button { height:38px; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0 11px; border:1px solid rgba(220,177,34,.38); border-radius:9px; color:#f1ca45; background:rgba(220,177,34,.1); cursor:pointer; font-size:11px; }
+.afa-report-button:disabled { opacity:.4; cursor:not-allowed; }
+.afa-refresh-button { width:38px; padding:0; }
+.afa-financial-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.afa-financial-grid article { min-width:0; padding:15px; border:1px solid #292929; border-radius:12px; background:linear-gradient(135deg,#121212,#090909); }
+.afa-financial-grid small { display:block; margin-bottom:8px; color:#aaa; font-size:11px; }
+.afa-financial-grid strong { color:#f4f4f4; font-size:18px; overflow-wrap:anywhere; }
+.afa-profit { color:#43d879 !important; }
+.afa-incomplete { color:#e8bf43 !important; }
+.afa-cost-warning { margin:12px 0 0; padding:10px 12px; border:1px solid rgba(224,181,49,.28); border-radius:9px; color:#e6c75e; background:rgba(224,181,49,.07); font-size:11px; }
+.afa-analytics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
+.afa-analytics-card { min-width:0; padding:15px; border:1px solid #292929; border-radius:12px; background:#0d0d0d; }
+.afa-analytics-card h4,.afa-month-table-head h4 { margin:0 0 13px; color:#eee; font-size:13px; }
+.afa-analytics-card>p { margin:8px 0 0; color:#858585; font-size:10px; }
+.afa-daily-bars { height:132px; display:flex; align-items:flex-end; gap:5px; padding:6px 2px 0; border-bottom:1px solid #333; }
+.afa-daily-bars>div { position:relative; height:100%; flex:1; min-width:0; display:flex; align-items:flex-end; justify-content:center; }
+.afa-daily-bars span { width:min(20px,75%); min-height:2px; border-radius:4px 4px 0 0; background:linear-gradient(180deg,#f4d45d,#a77d16); }
+.afa-daily-bars span.profit-bar { background:linear-gradient(180deg,#49df83,#167c43); }
+.afa-daily-bars small { position:absolute; bottom:-17px; color:#888; font-size:9px; }
+.afa-analytics-card .afa-daily-bars+p { margin-top:22px; }
+.afa-rank-row { display:grid; grid-template-columns:minmax(80px,1fr) minmax(50px,1fr) auto; align-items:center; gap:9px; margin:12px 0; color:#bbb; font-size:10px; }
+.afa-rank-row>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.afa-rank-row>div { height:6px; overflow:hidden; border-radius:10px; background:#242424; }
+.afa-rank-row i { display:block; height:100%; border-radius:10px; background:linear-gradient(90deg,#b58b22,#f2d45c); }
+.afa-rank-row b { color:#eee; font-size:10px; white-space:nowrap; }
+.afa-analytics-empty { color:#999; font-size:11px; }
+.afa-month-table-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:20px 0 10px; }
+.afa-month-table-head h4 { margin:0 0 4px; }
+.afa-month-table-head p { margin:0; color:#888; font-size:10px; }
+.afa-month-table-tools { display:flex; gap:8px; }
+.afa-month-table-tools label { height:35px; display:flex; align-items:center; gap:7px; padding:0 9px; border:1px solid #303030; border-radius:8px; color:#999; background:#141414; }
+.afa-month-table-tools input { width:170px; border:0; outline:0; color:#eee; background:transparent; font-size:11px; }
+.afa-month-table-tools select { height:35px; padding:0 9px; border:1px solid #303030; border-radius:8px; color:#eee; background:#141414; font-size:11px; }
+.afa-financial-table { min-width:1300px !important; }
+.afa-sort-head { padding:0; border:0; color:inherit; background:none; font:inherit; cursor:pointer; white-space:nowrap; }
+@media(max-width:1150px) { .afa-financial-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:850px) { .afa-financial-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .afa-analytics-grid { grid-template-columns:1fr; } }
+@media(max-width:650px) { .afa-monthly-summary .afa-summary-head,.afa-month-table-head { align-items:flex-start; flex-direction:column; } .afa-month-filters { align-items:stretch !important; } .afa-month-filters label { flex:1; } .afa-report-button { flex:1; } .afa-month-table-tools { width:100%; } .afa-month-table-tools label { flex:1; } .afa-month-table-tools input { width:100%; } }
+
+/* Cancel / correct actions on a sale row (same dark + gold palette as the table). */
+.afa-row-actions { display:inline-flex; gap:8px; }
+.afa-row-actions button { padding:5px 10px; border:1px solid #3a3a3a; border-radius:8px; color:#e9e9e9; background:#171717; font-size:11px; cursor:pointer; }
+.afa-row-actions button:hover { border-color:#d7b33a; color:#f5d65b; }
+.afa-row-actions button.danger:hover { border-color:#ff6b6b; color:#ff8585; }
+.afa-sale-cancelled td { opacity:.55; }
+.afa-sale-cancelled td:nth-child(3) strong { text-decoration:line-through; }
+.afa-sale-badge { padding:3px 9px; border:1px solid rgba(255,107,107,.4); border-radius:999px; color:#ff8585; background:rgba(255,107,107,.08); font-size:11px; }

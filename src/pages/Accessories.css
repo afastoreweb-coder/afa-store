@@ -1,0 +1,14 @@
+/* Accessories catalogue: tweaks on top of the shared catalogue look (see IPhones.css, the .ip-* classes).
+   Accessories come in many shapes (cables, chargers, cases), so the picture window is slightly shorter and padded evenly.
+   Only the picture window changes. Cards, filters, swatches and spec rows stay identical across all categories.
+   Desktop and tablet only: on phones every category uses the same 240px picture window from IPhones.css. */
+@media (min-width: 621px) {
+  .cat-accessories .ip-grid.is-dense .ip-media {
+    height: clamp(180px, 16vw, 220px);
+  }
+  .cat-accessories .ip-grid.is-dense .ip-img {
+    inset: 24px;
+    width: calc(100% - 48px);
+    height: calc(100% - 48px);
+  }
+}

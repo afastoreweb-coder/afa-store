@@ -1,0 +1,14 @@
+/* iPad catalogue: tweaks on top of the shared catalogue look (see IPhones.css, the .ip-* classes).
+   Landscape tablet renders are wide, so the picture window is a little shorter and wider than on phones.
+   Only the picture window changes. Cards, filters, swatches and spec rows stay identical across all categories.
+   Desktop and tablet only: on phones every category uses the same 240px picture window from IPhones.css. */
+@media (min-width: 621px) {
+  .cat-ipad .ip-grid.is-dense .ip-img {
+    inset: 28px 14px 14px;
+    width: calc(100% - 28px);
+    height: calc(100% - 42px);
+  }
+  .cat-ipad .ip-grid.is-dense .ip-media {
+    height: clamp(170px, 15vw, 210px);
+  }
+}

@@ -1,52 +1,69 @@
+
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { DATA_MODE } from '../config/dataMode'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-const bucket = (import.meta.env.VITE_SUPABASE_RENDER_BUCKET as string | undefined) ?? 'phone-renders'
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-/** True only in 'supabase' data mode AND when both keys are present. In local mode this is always false. */
-export const isSupabaseConfigured = DATA_MODE === 'supabase' && Boolean(url && key)
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey)
+
+const AUTH_STORAGE_MODE_KEY = 'afa-auth-storage-mode'
+
+const authStorage = {
+  getItem(key: string) {
+    const remember = localStorage.getItem(AUTH_STORAGE_MODE_KEY) !== 'session'
+    return (remember ? localStorage : sessionStorage).getItem(key)
+  },
+  setItem(key: string, value: string) {
+    const remember = localStorage.getItem(AUTH_STORAGE_MODE_KEY) !== 'session'
+    ;(remember ? localStorage : sessionStorage).setItem(key, value)
+  },
+  removeItem(key: string) {
+    localStorage.removeItem(key)
+    sessionStorage.removeItem(key)
+  },
+}
+
+export function setAuthRememberPreference(remember: boolean) {
+  localStorage.setItem(AUTH_STORAGE_MODE_KEY, remember ? 'local' : 'session')
+}
 
 let client: SupabaseClient | null = null
 
-/**
- * The Supabase client, created on first use. Returns null in local mode or when the keys are missing, so nothing is
- * initialised and no request can be made. Always handle the null (or use requireSupabase for code that needs it).
- */
 export function getSupabase(): SupabaseClient | null {
   if (!isSupabaseConfigured) return null
-  if (!client) client = createClient(url as string, key as string)
+
+  if (!client) {
+    client = createClient(supabaseUrl, supabaseKey, {
+      auth: {
+        storage: authStorage,
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true,
+      },
+    })
+  }
+
   return client
 }
 
-/** For code that cannot work without Supabase: throws a readable error instead of returning null. */
 export function requireSupabase(): SupabaseClient {
-  const c = getSupabase()
-  if (!c) {
-    throw new Error(
-      DATA_MODE === 'local'
-        ? 'Local development mode: Supabase is switched off (VITE_DATA_MODE=local).'
-        : 'Supabase is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are missing).',
-    )
+  const supabase = getSupabase()
+
+  if (!supabase) {
+    throw new Error('Supabase environment variables are missing.')
   }
-  return c
+
+  return supabase
 }
 
-/** Public URL of a product render stored in Supabase Storage. */
 export function getRenderUrl(path?: string): string | null {
   if (!path) return null
-  // Local file in /public (e.g. "/phones/iphone-18-pro.png") or a full https:// URL: use as-is.
-  if (path.startsWith('/') || path.startsWith('http')) return path
-  const c = getSupabase()
-  if (!c) return null
-  return c.storage.from(bucket).getPublicUrl(path).data.publicUrl
+
+  if (path.startsWith('http://') || path.startsWith('https://')) return path
+  if (path.startsWith('/') && !path.startsWith('//')) return path
+
+  return null
 }
 
-/**
- * Hero background (cinematic space image) already uploaded to Supabase Storage.
- * Defaults to the same bucket as the renders (VITE_SUPABASE_RENDER_BUCKET) and the file name
- * "istore-hero-space-bg.png". Set VITE_SUPABASE_HERO_BG to a different path or a full public URL if needed.
- */
-const heroBgFile = (import.meta.env.VITE_SUPABASE_HERO_BG as string | undefined) ?? 'istore-hero-space-bg.png'
-export const heroBgUrl: string | null = getRenderUrl(heroBgFile)
+export const heroBgUrl =
+  import.meta.env.VITE_SUPABASE_HERO_BG || null

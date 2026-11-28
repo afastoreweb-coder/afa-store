@@ -1,21 +1,24 @@
+
 import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
+
 import HeroSection from '../components/HeroSection'
-import PromoSection from '../components/PromoSection'
-import IPhoneFoldSection from '../components/IPhoneFoldSection'
-import WatchAirPodsSection from '../components/WatchAirPodsSection'
-import MacIPadSection from '../components/MacIPadSection'
-import { TrustStrip } from '../components/HomeSections'
+import HomeAnnouncementMarquee from '../components/HomeAnnouncementMarquee'
+import MacBookShowcase from '../components/MacBookShowcase'
+import AppleProductsShowcase from '../components/AppleProductsShowcase'
+import HappyCustomers from '../components/HappyCustomers'
+import NewsletterSection from '../components/NewsletterSection'
 import LogoAnimation from '../components/LogoAnimation'
+
 import { hideBootCover, markWelcomed, wasWelcomed } from '../lib/welcome'
 
 export default function Home() {
-  // Welcome intro: plays as soon as the site opens (once per browser session).
-  // It starts immediately - it does not wait for a Supabase login - so it always shows.
   const [showWelcome, setShowWelcome] = useState(() => !wasWelcomed())
 
   useEffect(() => {
-    if (!showWelcome) hideBootCover()
+    if (!showWelcome) {
+      hideBootCover()
+    }
   }, [showWelcome])
 
   const done = useCallback(() => {
@@ -25,13 +28,30 @@ export default function Home() {
 
   return (
     <main>
+      {/* Main iPhone hero slider */}
       <HeroSection ready={!showWelcome} />
-      <TrustStrip />
-      <PromoSection />
-      <IPhoneFoldSection />
-      <WatchAirPodsSection />
-      <MacIPadSection />
-      <AnimatePresence>{showWelcome && <LogoAnimation onDone={done} />}</AnimatePresence>
+
+      {/* Announcement strip: top of the second section, directly under the hero */}
+      <HomeAnnouncementMarquee />
+
+      {/* MacBook poster showcase; posters are loaded independently from Supabase. */}
+      <MacBookShowcase />
+
+      {/* View all Apple products: category tiles + product carousel from the live catalogue */}
+      <AppleProductsShowcase />
+
+      {/* Customer posters are managed in Homepage Management and only published records render. */}
+      <HappyCustomers />
+
+      {/* Newsletter */}
+      <NewsletterSection />
+
+      {/* Welcome animation */}
+      <AnimatePresence>
+        {showWelcome && (
+          <LogoAnimation onDone={done} />
+        )}
+      </AnimatePresence>
     </main>
   )
 }

@@ -349,32 +349,42 @@ button.ip-wa[aria-disabled='true'] {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ac);
 }
 
+
+
 .ip-specs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
   margin: 18px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--tx2);
+  max-width: 100%;
 }
+
 .ip-specs li {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 14px;
+  gap: 5px;
+  padding: 0 8px;
   border-left: 1px solid var(--bd);
   white-space: nowrap;
+  min-width: 0;
 }
+
 .ip-specs li:first-child {
   padding-left: 0;
   border-left: 0;
 }
+
 .ip-specs svg {
   flex: none;
   color: var(--tx2);
 }
+
+
 
 .ip-note {
   margin: 0 0 14px;
@@ -420,6 +430,75 @@ button.ip-wa[aria-disabled='true'] {
   left: 14px;
 }
 
+/* ---------- shared catalogue pages (Mac, iPad, Apple Watch, AirPods, Accessories) ---------- */
+/* Filters wrap onto new rows by themselves, because each category has a different number of them. */
+.ip-toolbar.is-flex {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ip-toolbar.is-flex .ip-search {
+  flex: 2.4 1 260px;
+}
+.ip-toolbar.is-flex .ip-filter {
+  flex: 1 1 150px;
+}
+/* "4 products shown" on the left, grid / list switch on the right */
+.ip-viewbar.has-count {
+  align-items: center;
+  justify-content: space-between;
+}
+.ip-count {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tx2);
+}
+/* clean placeholder when a product has no picture yet (never the AFA logo) */
+.ip-img-missing {
+  flex-direction: column;
+  gap: 10px;
+  align-content: center;
+  justify-items: center;
+}
+.ip-img-missing svg {
+  opacity: 0.5;
+}
+
+/* Heading lines up with the search box (the page already has its own side padding). */
+.ip-page > .ip-head {
+  padding-inline: 0;
+  padding-top: 0;
+}
+
+/* Denser 4-column cards for the other categories (Apple Watch, AirPods, Mac, iPad, Accessories), as in the reference design. */
+.ip-grid.is-dense {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ip-grid.is-dense .ip-media {
+  height: clamp(190px, 17vw, 240px);
+}
+.ip-grid.is-dense .ip-body {
+  padding: 6px 18px 18px;
+}
+.ip-grid.is-dense .ip-name {
+  font-size: clamp(18px, 1.6vw, 21px);
+}
+.ip-grid.is-dense .ip-desc {
+  font-size: 14px;
+}
+.ip-grid.is-dense .ip-price {
+  font-size: clamp(18px, 1.5vw, 20px);
+}
+.ip-grid.is-dense .ip-specs {
+  font-size: 12px;
+}
+.ip-grid.is-dense .ip-specs li {
+  gap: 5px;
+  padding: 0 9px;
+}
+.ip-grid.is-dense .ip-specs li:first-child {
+  padding-left: 0;
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .ip-toolbar {
@@ -460,6 +539,28 @@ button.ip-wa[aria-disabled='true'] {
   .ip-grid.is-list .ip-body {
     padding: 6px 22px 20px;
   }
+}
+
+@media (max-width: 1180px) {
+  .ip-grid.is-dense {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .ip-grid.is-dense {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .ip-grid.is-dense {
+    grid-template-columns: 1fr;
+  }
+  .ip-grid.is-dense .ip-media {
+    height: 240px;
+  }
+}
+.ip-grid.is-dense.is-list {
+  grid-template-columns: 1fr;
 }
 
 @media (prefers-reduced-motion: reduce) {

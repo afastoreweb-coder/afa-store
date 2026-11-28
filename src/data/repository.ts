@@ -1,15 +1,13 @@
+
 import { DATA_MODE, type DataMode } from '../config/dataMode'
+import { requireSupabase } from '../lib/supabase'
 import type { Banner } from '../types/catalogue'
 import type { HeroPhone } from './heroPhones'
-import type { IPhoneModel } from './iphones'
+import type { IPhoneModel, IPhoneColour, ModelType } from './iphones'
 import { localCatalogue } from './local/localCatalogue'
-import type { MacModel } from './macs'
+import type { MacColour, MacFamily, MacModel } from './macs'
 import type { Product } from './products'
 
-/**
- * Everything the public catalogue needs, in the shapes the existing pages and cards already use
- * (IPhoneModel for /iphones, MacModel for /store/mac, Product for the other categories, HeroPhone for the homepage hero).
- */
 export interface CatalogueData {
   iphones: IPhoneModel[]
   macs: MacModel[]
@@ -17,7 +15,6 @@ export interface CatalogueData {
   watches: Product[]
   airpods: Product[]
   accessories: Product[]
-  /** configured hero phones in display order; empty means "none configured" (the hero then shows neutral placeholders) */
   heroPhones: HeroPhone[]
 }
 
@@ -31,24 +28,13 @@ export const EMPTY_CATALOGUE: CatalogueData = {
   heroPhones: [],
 }
 
-/**
- * The one door the UI uses to read catalogue content. Components depend on this interface (through useCatalogue),
- * never on Supabase or on a data file.
- *
- * Only the LOCAL repository exists today. A Supabase repository is intentionally NOT written yet: build it after the real
- * tables and policies have been inspected so it reuses them instead of creating duplicates. It will map database rows
- * (see the DB-shaped types in src/types/catalogue.ts and the rules in src/lib/catalogueRules.ts) into CatalogueData.
- * Public reads must return published content only. Writes belong to the future owner-only dashboard, not here.
- */
 export interface CatalogueRepository {
   readonly source: DataMode
-  /** Data that is already in memory (local source), so the first render needs no loading state. */
   readonly initialData?: CatalogueData
   loadCatalogue(): Promise<CatalogueData>
   listBanners(): Promise<Banner[]>
 }
 
-/** Local development source: returns only what is in src/data/local/localCatalogue.ts (empty by default) and makes no network request. */
 export const localRepository: CatalogueRepository = {
   source: 'local',
   initialData: localCatalogue,
@@ -56,13 +42,564 @@ export const localRepository: CatalogueRepository = {
   listBanners: async () => [],
 }
 
-let warned = false
+type DbProduct = {
+  id: string
+  name: string
+  slug: string
+  category: string
+  listing_type: string
+  model_type: string | null
+  description: string | null
+  release_year: number | null
+  starting_price_lkr: number | null
+  main_image_url: string | null
+  /** gallery written by the admin Products page (list of image URLs) */
+  images?: unknown
+  is_published: boolean
+}
 
-/** Local source for now. Return the Supabase repository here, in 'supabase' mode, once it exists. */
-export function getRepository(): CatalogueRepository {
-  if (DATA_MODE === 'supabase' && !warned && import.meta.env.DEV) {
-    warned = true
-    console.warn('[AFA store] Data mode is "supabase" but no Supabase repository exists yet: the catalogue stays empty.')
+type DbColour = {
+  id: string
+  product_id: string
+  color_name: string
+  color_hex: string | null
+  colour_family: IPhoneColour['family']
+  front_image_url: string | null
+  back_image_url: string | null
+  gallery_urls: unknown
+  is_available: boolean
+  sort_order: number
+}
+
+type DbVariant = {
+  product_id: string
+  color_id: string | null
+  storage_gb: number
+  price_lkr: number
+  is_available: boolean
+  /** columns added by the admin Products migration */
+  variant_label?: string | null
+  colour_name?: string | null
+}
+
+type DbSpecs = {
+  product_id: string
+  display: unknown
+  camera: unknown
+  performance: unknown
+}
+type DbHeroSlot = {
+  id: string
+  product_id: string
+  color_id: string | null
+  image_url: string | null
+  position: number
+  is_active: boolean
+}
+
+const BUCKET = import.meta.env.VITE_SUPABASE_RENDER_BUCKET || 'product-images'
+
+function imageUrl(value: string | null | undefined): string {
+  if (!value) return ''
+  if (/^https?:\/\//i.test(value)) return value
+  const path = value.replace(/^\/+/, '').replace(/^product-images\//, '')
+  return requireSupabase().storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+}
+
+
+function colourFamily(name: string): IPhoneColour['family'] {
+  const n = name.toLowerCase()
+  if (n.includes('blue')) return 'Blue'
+  if (n.includes('green')) return 'Green'
+  if (n.includes('pink')) return 'Pink'
+  if (n.includes('purple')) return 'Purple'
+  if (n.includes('red')) return 'Red'
+  if (n.includes('gold')) return 'Gold'
+  if (n.includes('yellow')) return 'Yellow'
+  if (n.includes('orange')) return 'Orange'
+  if (n.includes('teal')) return 'Teal'
+  if (n.includes('white') || n.includes('starlight')) return 'White'
+  if (n.includes('silver') || n.includes('natural')) return 'Silver'
+  return 'Black'
+}
+
+function colourHex(name: string, fallback: string | null): string {
+  if (fallback) return fallback
+  const family = colourFamily(name)
+  const values: Record<string, string> = {
+    Black: '#242424', White: '#f2f2ed', Silver: '#c8c8c8',
+    Blue: '#477cae', Green: '#66856d', Pink: '#e8a8b8',
+    Purple: '#9b83bd', Red: '#c83b42', Gold: '#c5a36a',
+    Yellow: '#e4c94d', Orange: '#d77b35', Teal: '#438e8b',
   }
-  return localRepository
+  return values[family] || '#777777'
+}
+
+
+
+function getDisplayHighlight(value: unknown): string {
+  if (!value || typeof value !== 'object') return 'Display details soon'
+
+  const specs = value as Record<string, unknown>
+
+  if (typeof specs.summary === 'string') return specs.summary
+
+  const size = Number(specs.size_inches)
+
+  return size ? `${size}" Display` : 'Display details soon'
+}
+
+function getChipHighlight(value: unknown): string {
+  if (!value || typeof value !== 'object') return 'Chip details soon'
+
+  const specs = value as Record<string, unknown>
+
+  return typeof specs.chip === 'string'
+    ? specs.chip
+    : 'Chip details soon'
+}
+
+
+
+function getCameraHighlight(value: unknown): string {
+  if (!value || typeof value !== 'object') {
+    return 'Camera details soon'
+  }
+
+  const specs = value as Record<string, unknown>
+
+  // New format: iPhone Duo
+  if (typeof specs.summary === 'string') {
+    return specs.summary
+  }
+
+  // Existing format: other iPhone models
+  const cameras = specs.rear_cameras
+
+  if (Array.isArray(cameras)) {
+    const telephoto = cameras.find((camera) =>
+      camera &&
+      typeof camera === 'object' &&
+      'optical_zoom' in camera
+    ) as Record<string, unknown> | undefined
+
+    if (telephoto && typeof telephoto.optical_zoom === 'string') {
+      return `${telephoto.optical_zoom} Optical Zoom`
+    }
+
+    const main = cameras.find((camera) =>
+      camera &&
+      typeof camera === 'object' &&
+      camera.name === 'Fusion Main'
+    ) as Record<string, unknown> | undefined
+
+    if (main && typeof main.resolution_mp === 'number') {
+      return `${main.resolution_mp}MP Main Camera`
+    }
+  }
+
+  return 'Camera details soon'
+}
+
+
+function mapIPhone(
+  row: DbProduct,
+  colours: DbColour[],
+  variants: DbVariant[],
+  specs?: DbSpecs,
+): IPhoneModel {
+ const modelColours: IPhoneColour[] = [...colours]
+  .sort((a, b) => a.sort_order - b.sort_order)
+  .map((c) => ({
+    name: c.color_name,
+    family: c.colour_family,
+    swatch: colourHex(c.color_name, c.color_hex),
+    file:
+      imageUrl(c.front_image_url) ||
+      imageUrl(c.back_image_url) ||
+      imageUrl(row.main_image_url),
+  }))
+
+  const mainImage = imageUrl(row.main_image_url)
+  if (modelColours.length === 0 && mainImage) {
+    modelColours.push({
+      name: 'Default',
+      family: 'Black',
+      swatch: '#555555',
+      file: mainImage,
+    })
+  }
+
+  const modelVariants = variants.filter((v) => v.is_available)
+  const price = modelVariants.length
+    ? Math.min(...modelVariants.map((v) => Number(v.price_lkr)))
+    : row.starting_price_lkr === null ? null : Number(row.starting_price_lkr)
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    year: row.release_year || Number(row.name.match(/iPhone\s+(\d+)/i)?.[1]) + 2000 || 0,
+    type: (row.model_type || 'standard') as ModelType,
+    price,
+    isNew: row.listing_type === 'new',
+    headline: row.description || row.name,
+    display: getDisplayHighlight(specs?.display),
+    chip: getChipHighlight(specs?.performance),
+    camera: getCameraHighlight(specs?.camera),
+    colours: modelColours,
+    defaultColour: modelColours[0]?.name || '',
+    detailPath: `/iphones/${row.slug}`,
+  }
+}
+
+const MAC_FAMILIES: [RegExp, MacFamily][] = [
+  [/macbook\s*air/i, 'MacBook Air'],
+  [/macbook\s*pro/i, 'MacBook Pro'],
+  [/imac/i, 'iMac'],
+  [/mac\s*mini/i, 'Mac mini'],
+  [/mac\s*studio/i, 'Mac Studio'],
+  [/mac\s*pro/i, 'Mac Pro'],
+]
+
+function macFamily(name: string): MacFamily {
+  return MAC_FAMILIES.find(([pattern]) => pattern.test(name))?.[1] ?? 'Mac'
+}
+
+function specValue(group: unknown, key: string): string {
+  if (!group || typeof group !== 'object') return ''
+  const value = (group as Record<string, unknown>)[key]
+  return value == null ? '' : String(value).trim()
+}
+
+function formatStorage(gb: number): string {
+  if (!gb) return ''
+  return gb >= 1024 && gb % 1024 === 0 ? `${gb / 1024} TB` : `${gb} GB`
+}
+
+function galleryUrls(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((u): u is string => typeof u === 'string' && u.trim() !== '')
+    : []
+}
+
+/**
+ * Mac catalogue record -> the existing MacModel the Mac page already renders.
+ * Uses the same tables as every other category (products, product_colors, product_variants, product_specs):
+ *  - family comes from the product name (MacBook Air / MacBook Pro ...),
+ *  - screen size, chip and memory come from product_specs (the keys the admin Products form writes),
+ *  - storage options come from the available variants,
+ *  - price is the lowest available variant price (never 0 - unknown stays null),
+ *  - colours come from product_colors, then from the variants' colour names, then a single default using the main image.
+ */
+function mapMac(
+  row: DbProduct,
+  colours: DbColour[],
+  variants: DbVariant[],
+  specs?: DbSpecs,
+): MacModel {
+  const availableVariants = variants.filter((v) => v.is_available)
+  const gallery = galleryUrls(row.images)
+  const mainImage = imageUrl(row.main_image_url) || imageUrl(gallery[0])
+
+  let modelColours: MacColour[] = [...colours]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((c) => ({
+      name: c.color_name,
+      swatch: colourHex(c.color_name, c.color_hex),
+      file: imageUrl(c.front_image_url) || imageUrl(c.back_image_url) || mainImage,
+    }))
+
+  if (modelColours.length === 0) {
+    const names = Array.from(
+      new Set(
+        availableVariants
+          .map((v) => (v.colour_name ?? '').trim())
+          .filter(Boolean),
+      ),
+    )
+    modelColours = names.map((name, index) => ({
+      name,
+      swatch: colourHex(name, null),
+      file: imageUrl(gallery[index]) || mainImage,
+    }))
+  }
+
+  if (modelColours.length === 0 && mainImage) {
+    modelColours.push({ name: 'Default', swatch: '#c8c8c8', file: mainImage })
+  }
+
+  const price = availableVariants.length
+    ? Math.min(...availableVariants.map((v) => Number(v.price_lkr)))
+    : row.starting_price_lkr === null ? null : Number(row.starting_price_lkr)
+
+  const storageOptions = Array.from(
+    new Set(
+      availableVariants
+        .map((v) => formatStorage(Number(v.storage_gb) || 0))
+        .filter(Boolean),
+    ),
+  )
+
+  const sizeInches = Number(specValue(specs?.display, 'size_inches'))
+  const performance = specs?.performance
+
+  return {
+    id: row.id,
+    name: row.name,
+    family: macFamily(row.name),
+    screen: sizeInches ? `${sizeInches}-inch` : '',
+    chip: specValue(performance, 'chip'),
+    memory: specValue(performance, 'memory'),
+    storage: storageOptions.join(', ') || specValue(performance, 'storage'),
+    price: price !== null && Number.isFinite(price) ? price : null,
+    headline: row.description || row.name,
+    colours: modelColours,
+    detailPath: `/mac/${row.slug}`,
+  }
+}
+
+function mapHeroPhones(
+  slots: DbHeroSlot[],
+  products: DbProduct[],
+  colours: DbColour[],
+): HeroPhone[] {
+  const productById = new Map(products.map((product) => [product.id, product]))
+
+  return slots
+    .filter((slot) => slot.is_active)
+    .sort((a, b) => a.position - b.position)
+    .slice(0, 5)
+    .flatMap((slot) => {
+      const product = productById.get(slot.product_id)
+
+      // Only published iPhones can appear in this iPhone animation.
+      if (!product || product.category !== 'iphone' || !product.is_published) {
+        return []
+      }
+
+      const productColours = colours
+        .filter((colour) => colour.product_id === product.id)
+        .sort((a, b) => a.sort_order - b.sort_order)
+
+      const selectedColour =
+      productColours.find((colour) => colour.id === slot.color_id) ??
+      productColours[0]
+
+      const image =
+        imageUrl(slot.image_url) ||
+        imageUrl(selectedColour?.back_image_url) ||
+        imageUrl(selectedColour?.front_image_url) ||
+        imageUrl(product.main_image_url)
+
+      // A hero slot without a usable image should not appear as a broken phone.
+      if (!image) return []
+
+      return [{
+        id: slot.id,
+        name: product.name,
+        headline: product.description || product.name,
+        description: product.description || undefined,
+        image,
+        color: selectedColour
+          ? colourHex(selectedColour.color_name, selectedColour.color_hex)
+          : '#242424',
+        camera: 'dual',
+      }]
+    })
+}
+
+function mapGenericProduct(
+  row: DbProduct,
+  colours: DbColour[],
+  variants: DbVariant[],
+): Product {
+  const availableVariants = variants.filter((v) => v.is_available)
+  const price = availableVariants.length
+    ? Math.min(...availableVariants.map((v) => Number(v.price_lkr)))
+    : row.starting_price_lkr === null ? null : Number(row.starting_price_lkr)
+
+  const kind = row.category as Product['kind']
+
+  return {
+    id: row.id,
+    kind,
+    name: row.name,
+    subtitle: row.description || row.name,
+    price,
+    isNew: row.listing_type === 'new',
+    family: kind,
+    colours: colours.map((c) => ({
+      name: c.color_name,
+      swatch: colourHex(c.color_name, c.color_hex),
+      image:
+      imageUrl(c.back_image_url) ||
+      imageUrl(c.front_image_url) ||
+      imageUrl(row.main_image_url) ||
+  null,
+    })),
+    specs: [],
+    detailPath: `/${kind}/${row.slug}`,
+  }
+}
+
+export const supabaseRepository: CatalogueRepository = {
+  source: 'supabase',
+
+  
+async loadCatalogue() {
+  const supabase = requireSupabase()
+
+  const [
+    productsResult,
+    coloursResult,
+    variantsResult,
+    specsResult,
+    heroSlotsResult,
+  ] = await Promise.all([
+    supabase.from('products')
+      .select('*')
+      .eq('is_published', true)
+      .eq('listing_type', 'new')
+      .order('display_order', { ascending: false, nullsFirst: true })
+      .order('created_at', { ascending: false }),
+
+    supabase.from('product_colors')
+      .select('*')
+      .eq('is_available', true)
+      .order('sort_order', { ascending: true }),
+
+    supabase.from('product_variants')
+      .select('*')
+      .eq('is_available', true),
+
+    supabase.from('product_specs').select('*'),
+
+    supabase.from('homepage_hero_slots')
+      .select('id, product_id, color_id, image_url, position, is_active')
+      .eq('is_active', true)
+      .order('position', { ascending: true }),
+  ])
+
+  if (productsResult.error) throw productsResult.error
+  if (coloursResult.error) throw coloursResult.error
+  if (variantsResult.error) throw variantsResult.error
+  if (specsResult.error) throw specsResult.error
+  if (heroSlotsResult.error) throw heroSlotsResult.error
+
+  const products = (productsResult.data || []) as DbProduct[]
+  const colours = (coloursResult.data || []) as DbColour[]
+  const variants = (variantsResult.data || []) as DbVariant[]
+  const specs = (specsResult.data || []) as DbSpecs[]
+  const heroSlots = (heroSlotsResult.data || []) as DbHeroSlot[]
+
+  const iphoneRows = products.filter((p) => p.category === 'iphone')
+
+  const iphoneModels = iphoneRows.map((p) =>
+    mapIPhone(
+      p,
+      colours.filter((c) => c.product_id === p.id),
+      variants.filter((v) => v.product_id === p.id),
+      specs.find((s) => s.product_id === p.id),
+    ),
+  )
+
+  const macModels = products
+    .filter((p) => p.category === 'mac')
+    .map((p) =>
+      mapMac(
+        p,
+        colours.filter((c) => c.product_id === p.id),
+        variants.filter((v) => v.product_id === p.id),
+        specs.find((s) => s.product_id === p.id),
+      ),
+    )
+
+  const generic = (category: string) =>
+    products
+      .filter((p) => p.category === category)
+      .map((p) =>
+        mapGenericProduct(
+          p,
+          colours.filter((c) => c.product_id === p.id),
+          variants.filter((v) => v.product_id === p.id),
+        ),
+      )
+
+  return {
+    iphones: iphoneModels,
+    macs: macModels,
+    ipads: generic('ipad'),
+    watches: generic('watch'),
+    airpods: generic('airpods'),
+    accessories: generic('accessory'),
+    heroPhones: mapHeroPhones(heroSlots, products, colours),
+  }
+},
+
+
+
+async listBanners() {
+  const supabase = requireSupabase()
+
+  // Homepage banners live in public.homepage_promotional_posters - the same table the admin
+  // Laptop Display page writes and the homepage MacBook carousel reads (see
+  // supabase/migrations/202611200001_unify_homepage_banners.sql). RLS already limits anonymous
+  // visitors to active, published, in-schedule rows; the filters below keep the same rules explicit.
+  const { data, error } = await supabase
+    .from('homepage_promotional_posters')
+    .select(
+      'id,title,image_url,destination_url,display_order,active,publish_status,starts_at,ends_at',
+    )
+    .eq('active', true)
+    .eq('publish_status', 'published')
+    .order('display_order', { ascending: true })
+
+  if (error) throw error
+
+  const now = Date.now()
+
+  return (data ?? [])
+    .filter((row) => {
+      const starts = row.starts_at
+        ? new Date(row.starts_at).getTime()
+        : null
+
+      const ends = row.ends_at
+        ? new Date(row.ends_at).getTime()
+        : null
+
+      return (
+        (starts === null || starts <= now) &&
+        (ends === null || ends > now)
+      )
+    })
+    .map((row): Banner => ({
+      id: row.id,
+      title: row.title,
+      imageUrl: imageUrl(row.image_url),
+      imageAlt: row.title,
+
+      category: 'general',
+      destinationUrl: row.destination_url ?? '',
+      buttonText: '',
+
+      highlights: [],
+      features: [],
+      storageOptions: [],
+
+      displayOrder: row.display_order,
+      active: row.active,
+      publishStatus: row.publish_status,
+
+      startsAt: row.starts_at ?? undefined,
+      endsAt: row.ends_at ?? undefined,
+    }))
+  },
+}
+
+export function getRepository(): CatalogueRepository {
+  return DATA_MODE === 'supabase'
+    ? supabaseRepository
+    : localRepository
 }
