@@ -1,101 +1,102 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  Award, BatteryCharging, CheckCircle2, ClipboardList, FileText, HardDrive, Heart, ImageOff, Maximize2, MinusCircle, Package, Palette,
-  Settings, Share2, ShieldCheck, ShoppingBag, Smartphone, X, XCircle,
-} from 'lucide-react'
+import { Heart, ImageOff, Maximize2, Play, Share2, ShoppingBag, VideoOff, X } from 'lucide-react'
 import ComingSoon from './ComingSoon'
 import PreOwnedCard from '../components/PreOwnedCard'
 import WhatsAppLogo from '../components/WhatsAppLogo'
-import { findPreOwnedBySlug, loadPreOwnedProducts } from '../data/preOwned/preOwnedRepository'
+import { usePreOwnedProducts } from '../data/preOwned/preOwnedRepository'
 import { PRE_OWNED_PATH } from '../data/routes'
-import {
-  buildPreOwnedEnquiryPath, buildPreOwnedWhatsAppUrl, completeDeviceChecks, discountPercent, formatLkr, readRecent, relatedPreOwned, rememberViewed,
-} from '../lib/preOwned'
+import { buildPreOwnedEnquiryPath, buildPreOwnedWhatsAppUrl, discountPercent, formatLkr, readRecent, relatedPreOwned, rememberViewed } from '../lib/preOwned'
 import { usePreOwnedWishlist } from '../lib/usePreOwnedWishlist'
-import type { CheckStatus, PreOwnedProduct } from '../types/preOwned'
+import type { PreOwnedProduct } from '../types/preOwned'
 import './PreOwned.css'
 
-type TabId = 'checks' | 'specs' | 'report' | 'box'
+type StatusVariant = 'available' | 'sold' | 'reserved'
 
-const TABS: { id: TabId; label: string; Icon: typeof Settings }[] = [
-  { id: 'checks', label: 'Device Check', Icon: Settings },
-  { id: 'specs', label: 'Specifications', Icon: FileText },
-  { id: 'report', label: 'Condition Report', Icon: ClipboardList },
-  { id: 'box', label: 'In the Box', Icon: Package },
-]
+const STATUS_LABEL: Record<StatusVariant, string> = { available: 'Available', sold: 'Sold', reserved: 'Reserved' }
 
-/** Green tick = working, red cross = issue, grey dash = not tested. The CSS class names (is-pass / is-fail / is-none) carry the colours. */
-const STATUS_VIEW: Record<CheckStatus, { Icon: typeof CheckCircle2; cls: string; aria: string; fallback: string }> = {
-  working: { Icon: CheckCircle2, cls: 'is-pass', aria: 'Working', fallback: 'Working' },
-  issue: { Icon: XCircle, cls: 'is-fail', aria: 'Issue detected', fallback: 'Issue detected' },
-  not_tested: { Icon: MinusCircle, cls: 'is-none', aria: 'Not tested', fallback: 'Not Tested' },
-}
-
-function Empty({ children }: { children: string }) {
-  return <p className="po-tab-empty">{children}</p>
-}
-
-function TabPanel({ tab, p }: { tab: TabId; p: PreOwnedProduct }) {
-  if (tab === 'checks') {
-    const checks = completeDeviceChecks(p.device_checks)
-    if (checks.length === 0) return <Empty>The device test results for this phone have not been added yet. Message us and we will share them.</Empty>
-    return (
-      <ul className="po-checks" style={{ ['--rows' as string]: Math.ceil(checks.length / 2) }}>
-        {checks.map((c) => {
-          const v = STATUS_VIEW[c.status]
-          return (
-            <li key={c.key} className={v.cls}>
-              <v.Icon size={22} aria-label={v.aria} />
-              <b>{c.label}</b>
-              <span>{c.status === 'not_tested' ? v.fallback : c.note?.trim() || v.fallback}</span>
-            </li>
-          )
-        })}
-      </ul>
-    )
-  }
-  if (tab === 'specs') {
-    if (!p.specifications?.length) return <Empty>Specifications for this phone have not been added yet.</Empty>
-    return <dl className="po-kv">{p.specifications.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
-  }
-  if (tab === 'report') {
-    if (!p.condition_report?.length) return <Empty>The physical inspection report for this phone has not been added yet.</Empty>
-    return <dl className="po-kv">{p.condition_report.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
-  }
-  if (!p.box_contents?.length) return <Empty>What is included with this phone has not been confirmed yet. Ask us before you buy.</Empty>
+/** One availability pill for every state. Static: the colours come from the `po-avail--<variant>` class, nothing animates. */
+function StatusPill({ variant }: { variant: StatusVariant }) {
   return (
-    <ul className="po-box">
-      {p.box_contents.map((b) => (
-        <li key={b}>
-          <Package size={20} aria-hidden="true" />
-          {b}
-        </li>
-      ))}
-    </ul>
+    <p className={`po-avail po-avail--${variant}`}>
+      <span className="po-avail-dot" aria-hidden="true">
+        <span className="po-avail-core" />
+      </span>
+      {STATUS_LABEL[variant]}
+    </p>
+  )
+}
+
+const COUNT_MS = 1200
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
+const prefersReducedMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Counts from 0 up to `target` over ~1.2 s with smooth easing, once when the page loads (and again only if the real value changes).
+ * Reduced motion: returns the target straight away. The frame callback is cancelled on unmount.
+ */
+function useCountUp(target: number): number {
+  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0))
+  useEffect(() => {
+    if (prefersReducedMotion()) { setValue(target); return }
+    let frame = 0
+    let start: number | null = null
+    const tick = (now: number) => {
+      if (start === null) start = now
+      const t = Math.min(1, (now - start) / COUNT_MS)
+      setValue(Math.round(target * easeOutCubic(t)))
+      if (t < 1) frame = requestAnimationFrame(tick)
+    }
+    setValue(0)
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [target])
+  return value
+}
+
+/** The Battery Health card: the real percentage counts up and a green bar fills to the same value. Shows a plain note when nothing is recorded. */
+function BatteryCard({ health }: { health: number | null | undefined }) {
+  const recorded = typeof health === 'number' && Number.isFinite(health)
+  const target = recorded ? Math.min(100, Math.max(0, Math.round(health as number))) : 0
+  const shown = useCountUp(target)
+  return (
+    <li className="po-battery">
+      <small>Battery Health</small>
+      {recorded ? (
+        <>
+          <b aria-label={`Battery health ${target} percent`}>{shown}%</b>
+          <span className="po-battery-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={target} aria-label="Battery health">
+            <span className="po-battery-fill" style={{ width: `${shown}%` }} />
+          </span>
+        </>
+      ) : (
+        <b>Not recorded</b>
+      )}
+    </li>
   )
 }
 
 /** /pre-owned-iphones/:slug. One template for every pre-owned phone; it only shows what the product record contains. */
 export default function PreOwnedDetail() {
   const { slug } = useParams()
-  const product = findPreOwnedBySlug(slug)
+  const { products, loading } = usePreOwnedProducts()
+  const product = products.find((x) => x.slug === slug)
+  if (!product && loading) return <main className="po-page"><div className="po-empty"><p role="status">Loading…</p></div></main>
   if (!product) return <ComingSoon title="Page not found" />
-  return <Detail key={product.slug} p={product} />
+  return <Detail key={product.slug} p={product} all={products} />
 }
 
-function Detail({ p }: { p: PreOwnedProduct }) {
+function Detail({ p, all }: { p: PreOwnedProduct; all: PreOwnedProduct[] }) {
   const { isSaved, toggleSave } = usePreOwnedWishlist(`${PRE_OWNED_PATH}/${p.slug}`)
   const [imgIndex, setImgIndex] = useState(0)
-  const [tab, setTab] = useState<TabId>('checks')
   const [zoom, setZoom] = useState(false)
+  const [showVideo, setShowVideo] = useState(false)
+  const [videoBroken, setVideoBroken] = useState(false)
   const [shareNote, setShareNote] = useState('')
   const [broken, setBroken] = useState<string[]>([])
   const [recent, setRecent] = useState<string[]>([])
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const closeRef = useRef<HTMLButtonElement>(null)
 
-  const all = useMemo(() => loadPreOwnedProducts(), [])
   const related = useMemo(() => relatedPreOwned(p, all), [p, all])
   // Recently viewed skips this phone and anything already shown in the Related row.
   const recentItems = useMemo(
@@ -129,19 +130,9 @@ function Detail({ p }: { p: PreOwnedProduct }) {
   const imageOk = image && !broken.includes(image.src)
   const discount = discountPercent(p)
   const saved = isSaved(p.id)
-
-  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const i = TABS.findIndex((t) => t.id === tab)
-    let n = -1
-    if (e.key === 'ArrowRight') n = (i + 1) % TABS.length
-    else if (e.key === 'ArrowLeft') n = (i - 1 + TABS.length) % TABS.length
-    else if (e.key === 'Home') n = 0
-    else if (e.key === 'End') n = TABS.length - 1
-    if (n < 0) return
-    e.preventDefault()
-    setTab(TABS[n].id)
-    tabRefs.current[TABS[n].id]?.focus()
-  }
+  const videoUrl = p.video_url
+  const hasVideo = Boolean(videoUrl)
+  const playingVideo = hasVideo && showVideo
 
   const share = async () => {
     const url = window.location.href
@@ -159,13 +150,13 @@ function Detail({ p }: { p: PreOwnedProduct }) {
     window.setTimeout(() => setShareNote(''), 2500)
   }
 
-  const cards: { Icon: typeof Settings; label: string; value: string }[] = [
-    { Icon: BatteryCharging, label: 'Battery Health', value: typeof p.battery_health === 'number' ? `${p.battery_health}%` : 'Ask us' },
-    { Icon: ShieldCheck, label: 'Condition', value: p.physical_condition },
-    { Icon: Award, label: 'Warranty', value: p.warranty ?? 'Ask us' },
-    { Icon: HardDrive, label: 'Storage', value: p.storage },
-    { Icon: Palette, label: 'Colour', value: p.color },
-    { Icon: Smartphone, label: 'SIM', value: p.sim ?? 'Ask us' },
+  // Availability comes straight from the product record, so exactly one pill is ever shown.
+  const statusVariant: StatusVariant = p.availability === 'in_stock' ? 'available' : p.availability === 'sold' ? 'sold' : 'reserved'
+
+  const highlights: { label: string; value: string }[] = [
+    { label: 'Physical Condition', value: p.physical_condition || 'Not specified' },
+    { label: 'Warranty', value: p.warranty ?? 'Not specified' },
+    { label: 'SIM Type', value: p.sim ?? 'Not specified' },
   ]
 
   return (
@@ -180,25 +171,48 @@ function Detail({ p }: { p: PreOwnedProduct }) {
 
       <div className="po-detail">
         <div className="po-gallery">
-          {p.images.length > 1 && (
-            <ul className="po-thumbs" aria-label="Photos">
+          {(p.images.length > 1 || hasVideo) && (
+            <ul className="po-thumbs" aria-label={hasVideo ? 'Photos and video' : 'Photos'}>
               {p.images.map((im, i) => (
                 <li key={im.src}>
                   <button
                     type="button"
-                    className={`po-thumb${i === imgIndex ? ' is-active' : ''}`}
+                    className={`po-thumb${!playingVideo && i === imgIndex ? ' is-active' : ''}`}
                     aria-label={`Show photo ${i + 1}${im.label ? `: ${im.label}` : ''}`}
-                    aria-pressed={i === imgIndex}
-                    onClick={() => setImgIndex(i)}
+                    aria-pressed={!playingVideo && i === imgIndex}
+                    onClick={() => { setShowVideo(false); setImgIndex(i) }}
                   >
                     <img src={im.src} alt="" loading="lazy" decoding="async" draggable={false} />
                   </button>
                 </li>
               ))}
+              {hasVideo && (
+                <li>
+                  <button
+                    type="button"
+                    className={`po-thumb po-thumb--video${playingVideo ? ' is-active' : ''}`}
+                    aria-label="Play product video"
+                    aria-pressed={playingVideo}
+                    onClick={() => setShowVideo(true)}
+                  >
+                    {!videoBroken && <video src={`${videoUrl}#t=0.5`} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" onError={() => setVideoBroken(true)} />}
+                    <span className="po-thumb-play"><Play size={12} fill="currentColor" aria-hidden="true" /></span>
+                  </button>
+                </li>
+              )}
             </ul>
           )}
           <div className="po-stage">
-            {imageOk ? (
+            {playingVideo ? (
+              videoBroken ? (
+                <span className="po-img-missing">
+                  <VideoOff size={44} strokeWidth={1.25} aria-hidden="true" />
+                  The video could not be loaded
+                </span>
+              ) : (
+                <video key={videoUrl} className="po-stage-video" src={videoUrl} controls playsInline preload="metadata" aria-label={`${p.name} product video`} onError={() => setVideoBroken(true)} />
+              )
+            ) : imageOk ? (
               <img key={image.src} className="po-stage-img" src={image.src} alt={image.alt} decoding="async" draggable={false} onError={() => setBroken((b) => [...b, image.src])} />
             ) : (
               <span className="po-img-missing">
@@ -206,7 +220,13 @@ function Detail({ p }: { p: PreOwnedProduct }) {
                 Photo coming soon
               </span>
             )}
-            {imageOk && (
+            {hasVideo && !playingVideo && (
+              <span className="po-video-badge">
+                <Play size={11} fill="currentColor" aria-hidden="true" />
+                Video Available
+              </span>
+            )}
+            {imageOk && !playingVideo && (
               <button type="button" className="po-zoom" aria-label="View photo full screen" onClick={() => setZoom(true)}>
                 <Maximize2 size={20} aria-hidden="true" />
               </button>
@@ -235,57 +255,40 @@ function Detail({ p }: { p: PreOwnedProduct }) {
             </div>
           </div>
 
-          <p className="po-priceline">
-            <b>{formatLkr(p.price_lkr)}</b>
-            {discount !== null && p.previous_price_lkr && (
-              <>
-                <s>{formatLkr(p.previous_price_lkr)}</s>
-                <em>-{discount}%</em>
-              </>
-            )}
-          </p>
-          {p.availability !== 'in_stock' && <p className="po-note">{p.availability === 'sold' ? 'This phone has been sold.' : 'This phone is reserved for a customer.'}</p>}
-          {p.description && <p className="po-desc">{p.description}</p>}
+          <div className="po-pricerow">
+            <p className="po-priceline">
+              <b>{formatLkr(p.price_lkr)}</b>
+              {discount !== null && p.previous_price_lkr && (
+                <>
+                  <s>{formatLkr(p.previous_price_lkr)}</s>
+                  <em>-{discount}%</em>
+                </>
+              )}
+            </p>
+            <StatusPill variant={statusVariant} />
+          </div>
           <p className="po-sr" role="status" aria-live="polite">{shareNote}</p>
           {shareNote && <p className="po-toast" aria-hidden="true">{shareNote}</p>}
 
-          <ul className="po-cards">
-            {cards.map(({ Icon, label, value }) => (
-              <li key={label}>
-                <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
-                <span>
+          <section className="po-section" aria-labelledby="po-highlights">
+            <h2 id="po-highlights">Key Highlights</h2>
+            <ul className="po-highlights">
+              <BatteryCard health={p.battery_health} />
+              {highlights.map(({ label, value }) => (
+                <li key={label}>
                   <small>{label}</small>
                   <b>{value}</b>
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <section className="po-tabs" aria-label="Phone details">
-            <div className="po-tablist" role="tablist" aria-label="Phone information">
-              {TABS.map(({ id, label, Icon }) => (
-                <button
-                  key={id}
-                  ref={(el) => { tabRefs.current[id] = el }}
-                  type="button"
-                  role="tab"
-                  id={`po-tab-${id}`}
-                  aria-selected={tab === id}
-                  aria-controls={`po-panel-${id}`}
-                  tabIndex={tab === id ? 0 : -1}
-                  className={`po-tab${tab === id ? ' is-active' : ''}`}
-                  onClick={() => setTab(id)}
-                  onKeyDown={onTabKey}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  {label}
-                </button>
+                </li>
               ))}
-            </div>
-            <div className="po-panel" role="tabpanel" id={`po-panel-${tab}`} aria-labelledby={`po-tab-${tab}`} tabIndex={0}>
-              <TabPanel tab={tab} p={p} />
-            </div>
+            </ul>
           </section>
+
+          {p.description?.trim() && (
+            <section className="po-section" aria-labelledby="po-description">
+              <h2 id="po-description">Description</h2>
+              <p className="po-desc">{p.description}</p>
+            </section>
+          )}
 
           <div className="po-cta">
             <Link to={buildPreOwnedEnquiryPath(p)} className="po-btn po-btn--gold">

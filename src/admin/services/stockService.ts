@@ -1,4 +1,5 @@
 import { requireSupabase } from '../../lib/supabase'
+import { productGallery, resolveGallery } from '../../lib/productImages'
 import { CATEGORY_DB, PRODUCT_CATEGORIES } from '../types/products'
 import type { ProductCategory } from '../types/products'
 import { DEFAULT_LOW_STOCK_THRESHOLD } from '../types/stock'
@@ -15,7 +16,6 @@ import type {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>
-const BUCKET = import.meta.env.VITE_SUPABASE_RENDER_BUCKET || 'product-images'
 const PAGE = 1000
 
 const str = (v: unknown): string => (v == null ? '' : String(v))
@@ -26,10 +26,6 @@ function fail(error: { message: string; code?: string } | null, fallback: string
   throw new Error(missing ? `${error?.message ?? fallback} — run the stock management migration (202611160001_stock_management.sql).` : error?.message || fallback)
 }
 
-function imageSrc(value: string): string {
-  if (/^https?:\/\//i.test(value) || value.startsWith('/')) return value
-  return requireSupabase().storage.from(BUCKET).getPublicUrl(value.replace(/^product-images\//, '')).data.publicUrl
-}
 
 async function fetchAll(table: string, orderBy: string, filter?: [string, string]): Promise<Row[]> {
   const supabase = requireSupabase()
@@ -68,28 +64,27 @@ export async function getInventory(): Promise<InventoryItem[]> {
     const p = productById.get(str(v.product_id))
     if (!p || p.status === 'archived' || v.is_available === false) continue
     const colour = str(v.colour_name) || (v.color_id ? colourName.get(str(v.color_id)) ?? '' : '')
-    const imgs: string[] = Array.isArray(p.images) ? p.images.filter((u: unknown) => typeof u === 'string') : []
-    const image = str(p.main_image_url) || imgs[0] || ''
+    const image = productGallery(p)[0] ?? ''
     items.push({
       key: `new:${str(v.id)}`, type: 'new', id: str(v.id), name: str(p.name),
       config: [str(v.variant_label), colour].filter(Boolean).join(' • '),
       category: categoryFromDb(p.category), sku: str(v.sku), modelNumber: str(p.model_number),
       quantity: Math.max(0, Number(v.stock_quantity) || 0),
       threshold: numOrNull(v.low_stock_threshold) ?? DEFAULT_LOW_STOCK_THRESHOLD,
-      image: image ? imageSrc(image) : null,
+      image: image || null,
     })
   }
 
   for (const ph of phones) {
     if (ph.status === 'archived' || ph.availability === 'sold') continue
-    const first = Array.isArray(ph.images) ? ph.images.find((i: Row) => i && typeof i.src === 'string' && i.src) : undefined
+    const first = resolveGallery(ph.images)[0]
     items.push({
       key: `pre_owned:${str(ph.id)}`, type: 'pre_owned', id: str(ph.id), name: str(ph.name),
       config: [str(ph.storage), str(ph.color)].filter(Boolean).join(' • '),
       category: 'iPhone', sku: '', modelNumber: '',
       quantity: Math.max(0, Number(ph.stock_quantity) || 0),
       threshold: numOrNull(ph.low_stock_threshold) ?? DEFAULT_LOW_STOCK_THRESHOLD,
-      image: first ? imageSrc(first.src) : null,
+      image: first ?? null,
     })
   }
   return items
@@ -140,17 +135,14 @@ async function attachImages(alerts: StockAlert[]): Promise<StockAlert[]> {
     const { data: vs } = await supabase.from('product_variants').select('id, product_id').in('id', variantIds)
     const productIds = [...new Set((vs ?? []).map((v: Row) => str(v.product_id)))]
     const { data: ps } = productIds.length ? await supabase.from('products').select('id, main_image_url, images').in('id', productIds) : { data: [] as Row[] }
-    const byProduct = new Map<string, string>((ps ?? []).map((p: Row) => {
-      const imgs: string[] = Array.isArray(p.images) ? p.images.filter((u: unknown) => typeof u === 'string') : []
-      return [str(p.id), str(p.main_image_url) || imgs[0] || '']
-    }))
-    for (const v of vs ?? []) { const src = byProduct.get(str((v as Row).product_id)); if (src) images.set(`new:${str((v as Row).id)}`, imageSrc(src)) }
+    const byProduct = new Map<string, string>((ps ?? []).map((p: Row) => [str(p.id), productGallery(p)[0] ?? '']))
+    for (const v of vs ?? []) { const src = byProduct.get(str((v as Row).product_id)); if (src) images.set(`new:${str((v as Row).id)}`, src) }
   }
   if (phoneIds.length) {
     const { data: phs } = await supabase.from('pre_owned_products').select('id, images').in('id', phoneIds)
     for (const ph of (phs ?? []) as Row[]) {
-      const first = Array.isArray(ph.images) ? ph.images.find((i: Row) => i && typeof i.src === 'string' && i.src) : undefined
-      if (first) images.set(`pre_owned:${str(ph.id)}`, imageSrc(first.src))
+      const first = resolveGallery(ph.images)[0]
+      if (first) images.set(`pre_owned:${str(ph.id)}`, first)
     }
   }
   return alerts.map((a) => ({ ...a, image: images.get(`${a.type}:${a.itemId}`) ?? null }))

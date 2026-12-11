@@ -7,13 +7,15 @@ import PreOwnedStats from '../components/preowned/PreOwnedStats'
 import type { PhoneStats } from '../components/preowned/PreOwnedStats'
 import PreOwnedTable from '../components/preowned/PreOwnedTable'
 import type { PhoneAction } from '../components/preowned/PreOwnedTable'
+import AddPhoneModal from '../components/preowned/AddPhoneModal'
 import { EditPhoneDialog, PhoneDetailsDialog, PhoneImagesDialog } from '../components/preowned/PhoneDialogs'
 import type { EditMode } from '../components/preowned/PhoneDialogs'
 import ConfirmDialog from '../components/products/ConfirmDialog'
+import { deletionMessage } from '../services/contentDeletion'
 import * as service from '../services/preOwnedService'
-import type { ImageDraft } from '../services/preOwnedService'
+import type { ImageDraft, VideoChange } from '../services/preOwnedService'
 import { BATTERY_RANGES, inTab } from '../types/preOwned'
-import type { AdminPhone, PhonePatch, PhoneStockFilter, PhoneTab } from '../types/preOwned'
+import type { AdminPhone, NewPhoneInput, PhonePatch, PhoneStockFilter, PhoneTab } from '../types/preOwned'
 import '../admin.css'
 
 const PAGE_SIZE = 10
@@ -27,6 +29,8 @@ type Dialog =
   | { type: 'edit'; phone: AdminPhone; mode: EditMode }
   | { type: 'images'; phone: AdminPhone }
   | { type: 'delete'; phone: AdminPhone }
+  | { type: 'add' }
+  | { type: 'editFull'; phone: AdminPhone }
   | null
 
 function FilterSelect({ label, value, shown, onChange, children }: { label: string; value: string; shown: string; onChange: (v: string) => void; children: ReactNode }) {
@@ -111,7 +115,7 @@ function PreOwnedContent() {
   const onAction = (action: PhoneAction, p: AdminPhone) => {
     switch (action) {
       case 'view': setDialog({ type: 'details', phone: p }); break
-      case 'edit': setDialog({ type: 'edit', phone: p, mode: 'details' }); break
+      case 'edit': setDialog({ type: 'editFull', phone: p }); break
       case 'battery': case 'condition': case 'price': case 'stock': setDialog({ type: 'edit', phone: p, mode: action }); break
       case 'images': setDialog({ type: 'images', phone: p }); break
       case 'delete': setDialog({ type: 'delete', phone: p }); break
@@ -132,13 +136,49 @@ function PreOwnedContent() {
     if (ok) setDialog(null)
   }
   const saveEdit = (phone: AdminPhone, patch: PhonePatch) => void runDialog(phone, () => service.updatePhone(phone.id, patch), `${label(phone)} was updated.`)
-  const saveImages = (phone: AdminPhone, images: ImageDraft[]) => void runDialog(phone, () => service.saveImages(phone, images), `Images updated for ${label(phone)}.`)
-  const confirmDelete = (phone: AdminPhone) => {
-    setSelected((s) => s.filter((id) => id !== phone.id))
-    void runDialog(phone, () => service.deletePhone(phone.id), `${label(phone)} was deleted.`)
+  const saveMedia = (phone: AdminPhone, images: ImageDraft[], video: VideoChange) => void runDialog(phone, async () => {
+    // Video first: if it fails nothing else has been changed. Images are only written when they actually changed.
+    await service.saveVideo(phone, video)
+    const unchanged = images.length === phone.images.length && images.every((d, n) => !d.file && d.src === phone.images[n].src && d.label === phone.images[n].label)
+    if (!unchanged) await service.saveImages(phone, images)
+  }, `Images and video updated for ${label(phone)}.`)
+  const confirmDelete = async (phone: AdminPhone) => {
+    if (dialogBusy) return // a second click while the first deletion runs does nothing
+    setDialogBusy(true); setBusyId(phone.id); setNotice(null)
+    try {
+      const result = await service.deletePhone(phone.id)
+      // The database record is gone: update the screen immediately, then reload the real data.
+      setPhones((list) => (list ? list.filter((p) => p.id !== phone.id) : list))
+      setSelected((s) => s.filter((id) => id !== phone.id))
+      setDialog(null)
+      const message = deletionMessage(`“${label(phone)}”`, result)
+      setNotice({ kind: message.ok ? 'ok' : 'error', text: message.text })
+      await load()
+    } catch (e) {
+      // Nothing was deleted (the database transaction is all-or-nothing), so the phone stays in the list.
+      setDialog(null)
+      setNotice({ kind: 'error', text: `“${label(phone)}” was not deleted. ${e instanceof Error ? e.message : 'Something went wrong.'}` })
+    } finally { setDialogBusy(false); setBusyId(null) }
   }
-  // The add form is built in Part 2.
-  const onAdd = () => setNotice({ kind: 'ok', text: 'The Add Pre-Owned Phone form is coming in the next update.' })
+  /** Called by the Edit modal. Saves onto the existing record; throws on failure so the modal stays open with the message. */
+  const updatePhoneFull = async (phone: AdminPhone, input: NewPhoneInput, video: VideoChange) => {
+    await service.updatePhoneFull(phone, input, video)
+    await load()
+    setDialog(null)
+    setNotice({ kind: 'ok', text: `${label(phone)} was updated.` })
+  }
+  const onAdd = () => { setNotice(null); setDialog({ type: 'add' }) }
+  /** Called by the Add Phone modal. Throws on failure so the modal can show the error and stay open. */
+  const createPhone = async (input: NewPhoneInput) => {
+    await service.createPhone(input)
+    await load()
+    // Make sure the new phone is visible: clear filters and move to a tab that contains it.
+    setSearch(''); setModel(''); setCondition(''); setBattery(''); setStock('all'); resetPage(); setSelected([])
+    const target: PhoneTab = input.availability === 'sold' ? 'sold' : 'in_stock'
+    if (tab !== 'all' && tab !== target) setTab(target)
+    setDialog(null)
+    setNotice({ kind: 'ok', text: `${[input.name.trim(), input.storage.trim()].join(' ')} was added${input.status === 'published' ? ' and published' : ' as a draft'}.` })
+  }
 
   const loading = phones === null && !loadError
   const catalogueEmpty = phones !== null && phones.length === 0
@@ -205,12 +245,18 @@ function PreOwnedContent() {
           busyId={busyId} onSelect={setSelected} onPage={setPage} onAction={onAction} />
       )}
 
-      {dialog?.type === 'details' && <PhoneDetailsDialog phone={dialog.phone} onClose={closeDialog} onEdit={() => setDialog({ type: 'edit', phone: dialog.phone, mode: 'details' })} />}
+      {dialog?.type === 'add' && <AddPhoneModal modelSuggestions={models} onCreate={createPhone} onClose={() => setDialog(null)} />}
+      {dialog?.type === 'editFull' && <AddPhoneModal key={dialog.phone.id} phone={dialog.phone} modelSuggestions={models} onUpdate={updatePhoneFull} onClose={() => setDialog(null)} />}
+      {dialog?.type === 'details' && <PhoneDetailsDialog phone={dialog.phone} onClose={closeDialog} onEdit={() => setDialog({ type: 'editFull', phone: dialog.phone })} />}
       {dialog?.type === 'edit' && <EditPhoneDialog key={dialog.mode} phone={dialog.phone} mode={dialog.mode} busy={dialogBusy} onSave={(patch) => saveEdit(dialog.phone, patch)} onCancel={closeDialog} />}
-      {dialog?.type === 'images' && <PhoneImagesDialog phone={dialog.phone} busy={dialogBusy} onSave={(imgs) => saveImages(dialog.phone, imgs)} onCancel={closeDialog} />}
+      {dialog?.type === 'images' && <PhoneImagesDialog phone={dialog.phone} busy={dialogBusy} onSave={(imgs, video) => saveMedia(dialog.phone, imgs, video)} onCancel={closeDialog} />}
       {dialog?.type === 'delete' && (
-        <ConfirmDialog title="Delete phone" confirmLabel="Delete phone" danger busy={dialogBusy} onConfirm={() => confirmDelete(dialog.phone)} onCancel={closeDialog}>
-          <p>Permanently delete <b>{label(dialog.phone)}</b>? This cannot be undone.</p>
+        <ConfirmDialog title="Delete phone" confirmLabel="Delete phone" danger busy={dialogBusy} onConfirm={() => void confirmDelete(dialog.phone)} onCancel={closeDialog}>
+          <p>Permanently delete the Pre-Owned phone <b>{label(dialog.phone)}</b>? This cannot be undone.</p>
+          <p>This removes the phone record and its private details from the database.
+            {dialog.phone.images.length + (dialog.phone.video_path ? 1 : 0) > 0
+              ? ` Its ${dialog.phone.images.length} image${dialog.phone.images.length === 1 ? '' : 's'}${dialog.phone.video_path ? ' and its video' : ''} will also be deleted from Supabase Storage, except any file another record still uses.`
+              : ' It has no uploaded images or video.'}</p>
           <p className="adm-form-hint">If the phone was sold, use Mark as sold instead. That keeps its record.</p>
         </ConfirmDialog>
       )}

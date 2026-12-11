@@ -99,9 +99,9 @@ export default function SalesProfitChart({ periodLabel, points, totalRevenue, to
             {!chart.hasData && (
               <text x={W / 2} y={H / 2} textAnchor="middle" className="adm-axis">No sales data to display yet.</text>
             )}
-            <path d={chart.area} fill={`url(#${gid}-fill)`} />
-            <path d={chart.line} fill="none" stroke="#E8C76A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            {chart.last && <circle cx={chart.last[0]} cy={chart.last[1]} r="5" fill="#E8C76A" stroke="#15181B" strokeWidth="2" />}
+            <path key={`a-${metric}`} className="adm-area" d={chart.area} fill={`url(#${gid}-fill)`} />
+            <path key={`l-${metric}`} className="adm-draw" pathLength={1} d={chart.line} fill="none" stroke="#E8C76A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            {chart.last && <circle key={`d-${metric}`} className="adm-dot-end" cx={chart.last[0]} cy={chart.last[1]} r="5" fill="#E8C76A" stroke="#15181B" strokeWidth="2" />}
           </svg>
         </div>
       </div>

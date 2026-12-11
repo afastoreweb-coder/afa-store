@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SafeImage from '../SafeImage'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { Archive, ArchiveRestore, BatteryMedium, ChevronLeft, ChevronRight, CircleCheck, Eye, Gauge, Image as ImageIcon, MoreHorizontal, Pencil, Smartphone, Send, Tag, Trash2, Undo2, Boxes } from 'lucide-react'
 import { pageList, statusLabel } from '../products/categoryMeta'
@@ -25,7 +26,7 @@ const conditionClass = (c: string) => ({ excellent: 'excellent', good: 'good', '
 
 function Thumb({ phone }: { phone: AdminPhone }) {
   const src = phone.images[0]?.src
-  return src ? <img src={src} alt="" loading="lazy" /> : <span><Smartphone size={22} aria-hidden="true" /></span>
+  return <SafeImage src={src} fallback={<span><Smartphone size={22} aria-hidden="true" /></span>} />
 }
 function Battery({ value }: { value: number | null }) {
   if (value === null) return <span className="adm-po-nobatt">—</span>

@@ -155,7 +155,7 @@ function ShopSalesContent() {
         <label>Sale Notes (Optional)<textarea value={notes} maxLength={200} onChange={e => setNotes(e.target.value)} placeholder="Cash sale, customer reference, etc."/></label>
         {formError && <p className="afa-form-error"><CircleAlert size={16}/>{formError}</p>}
       </div>
-      <footer><button className="afa-secondary" disabled={saving} onClick={() => setFormOpen(false)}>Cancel</button><button className="afa-primary" disabled={saving} onClick={() => void submit()}><Check size={17}/>{saving ? 'Recording…' : 'Record Sale'}</button></footer>
+      <footer><button className="afa-secondary" disabled={saving} onClick={() => setFormOpen(false)}>Cancel</button><button className="afa-primary afa-record-sale" disabled={saving} onClick={() => void submit()}><Check size={17}/>{saving ? 'Recording…' : 'Record Sale'}</button></footer>
     </section></div>}
     {editing && <div className="afa-modal-backdrop"><section className="afa-sale-modal" role="dialog" aria-modal="true" aria-labelledby="afa-correct-title">
       <header><div><h3 id="afa-correct-title">Correct Sale {editing.invoiceNo}</h3><p>{editing.productName} · {editing.quantity} unit(s). To change the quantity, cancel this sale and record it again.</p></div><button onClick={() => !cSaving && setEditing(null)}><X/></button></header>

@@ -1,7 +1,11 @@
+import { specificationLabel } from '../../lib/specLabels'
 import type { ProductCategory } from '../types/products'
 
 /**
- * Form-field definitions for category-specific technical specifications (labels only, no product data).
+ * Suggested starting rows for the specifications editor (labels only, no product data). They are optional: the admin can
+ * add, rename, remove or leave out any of them, and different products can have completely different rows.
+ *
+ * Legacy note: category-specific specification keys.
  * Values are saved in the existing `product_specs` table: `display`, `camera` and `performance` JSON columns,
  * which is where the storefront already reads `size_inches`, `summary` and `chip` from.
  */
@@ -64,4 +68,14 @@ export const SPEC_FIELDS: Record<ProductCategory, SpecField[]> = {
     f('performance', 'power_output', 'Power output'),
     f('performance', 'length', 'Length'),
   ],
+}
+
+/** Public label of a known key, e.g. `size_inches` -> "Display size". */
+export const fieldLabel = (field: SpecField): string => specificationLabel(field.key)
+
+/** Finds the legacy `product_specs` key behind a spec name (case-insensitive) for the given category, if there is one. */
+export function legacyRefFor(category: ProductCategory, label: string): { group: SpecGroup; key: string } | undefined {
+  const wanted = label.trim().toLowerCase()
+  const hit = SPEC_FIELDS[category].find((f) => fieldLabel(f).toLowerCase() === wanted)
+  return hit ? { group: hit.group, key: hit.key } : undefined
 }

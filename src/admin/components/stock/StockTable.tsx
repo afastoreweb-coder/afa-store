@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SafeImage from '../SafeImage'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowDownCircle, ArrowUpCircle, ChevronLeft, ChevronRight, ExternalLink, MoreHorizontal, PencilLine, SlidersHorizontal } from 'lucide-react'
@@ -99,7 +100,7 @@ export default function StockTable({ view, items, total, page, pageSize, selecte
         <div className="adm-product-grid">
           {items.map((i) => (
             <article key={i.key} className="adm-product-tile">
-              <div className="adm-tile-image">{i.image ? <img src={i.image} alt="" loading="lazy" /> : <Thumb src={null} category={i.category} size="lg" />}</div>
+              <div className="adm-tile-image"><SafeImage src={i.image} fallback={<Thumb src={null} category={i.category} size="lg" />} /></div>
               <strong>{i.name}</strong>
               <span>{i.config || '—'}</span>
               <div className="adm-tile-row"><TypePill type={i.type} /><span>{i.category}</span></div>

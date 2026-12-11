@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  BatteryCharging, Camera, Cpu, Database, Droplet, Heart, HeartPulse, Headphones, ImageOff, Layers, Monitor, Plug, Tag, Wifi,
-  type LucideIcon,
+  Heart, ImageOff,
 } from 'lucide-react'
 import WhatsAppLogo from './WhatsAppLogo'
+import SlideImage from './SlideImage'
 import { priceLabel, type Product } from '../data/products'
 import { buildWhatsAppUrl, whatsappNumber } from '../lib/whatsapp'
 import '../pages/IPhones.css'
@@ -16,23 +16,6 @@ interface Props {
   eager?: boolean
 }
 
-/** Icon for a specification, picked from its label so every category (watch, AirPods, accessory...) gets a fitting one. */
-const specIcon = (label: string): LucideIcon => {
-  const l = label.toLowerCase()
-  if (/chip|processor|cpu/.test(l)) return Cpu
-  if (/camera/.test(l)) return Camera
-  if (/storage|memory|ram/.test(l)) return Database
-  if (/battery/.test(l)) return BatteryCharging
-  if (/water/.test(l)) return Droplet
-  if (/health|ecg|heart/.test(l)) return HeartPulse
-  if (/noise|audio|sound/.test(l)) return Headphones
-  if (/connector|port|charging/.test(l)) return Plug
-  if (/connect|wi-?fi|cellular|bluetooth/.test(l)) return Wifi
-  if (/display|screen|size/.test(l)) return Monitor
-  if (/type|compat|material/.test(l)) return Layers
-  return Tag
-}
-
 /**
  * The one product card for every category (Mac, iPad, Apple Watch, AirPods, Accessories, Wishlist, Related products),
  * styled with the same .ip-* classes as the iPhone catalogue. Everything optional is hidden when the data is missing.
@@ -42,28 +25,25 @@ export default function ProductCard({ product, saved, onToggleSave, eager }: Pro
   const colours = product.colours
   const [picked, setPicked] = useState<string | null>(null)
   const active = colours.find((c) => c.name === picked) ?? colours[0]
-  const image = active?.image && !broken.includes(active.image) ? active.image : null
+  const image = [active?.image, ...(product.images ?? [])].find((src): src is string => Boolean(src) && !broken.includes(src as string)) ?? null
 
   return (
     <article className="ip-card" aria-label={product.name}>
       <div className="ip-media">
-        {image ? (
-          <img
-            key={image}
-            className="ip-img"
-            src={image}
-            alt={`${product.name} in ${active?.name}`}
-            loading={eager ? 'eager' : 'lazy'}
-            decoding="async"
-            draggable={false}
-            onError={() => setBroken((b) => [...b, image])}
-          />
-        ) : (
-          <span className="ip-img-missing">
-            <ImageOff size={40} strokeWidth={1.25} aria-hidden="true" />
-            Image coming soon
-          </span>
-        )}
+        <SlideImage
+          className="ip-img"
+          src={image}
+          alt={`${product.name} in ${active?.name}`}
+          index={Math.max(0, active ? colours.indexOf(active) : 0)}
+          loading={eager ? 'eager' : 'lazy'}
+          onBroken={(src) => setBroken((b) => (b.includes(src) ? b : [...b, src]))}
+          fallback={
+            <span className="ip-img-missing">
+              <ImageOff size={40} strokeWidth={1.25} aria-hidden="true" />
+              Image coming soon
+            </span>
+          }
+        />
 
         <button
           type="button"
@@ -99,7 +79,8 @@ export default function ProductCard({ product, saved, onToggleSave, eager }: Pro
           </Link>
           {product.isNew && <span className="ip-new">NEW</span>}
         </h2>
-        <p className="ip-desc">{product.subtitle}</p>
+        {product.modelNumber && <p className="ip-desc">Model: {product.modelNumber}</p>}
+        {product.subtitle && <p className="ip-desc">{product.subtitle}</p>}
         <p className="ip-price">{priceLabel(product)}</p>
 
         {colours.length > 0 && (
@@ -119,19 +100,6 @@ export default function ProductCard({ product, saved, onToggleSave, eager }: Pro
           </div>
         )}
 
-        {product.specs.length > 0 && (
-          <ul className="ip-specs" aria-label={`${product.name} key specifications`}>
-            {product.specs.slice(0, 3).map((s) => {
-              const Icon = specIcon(s.label)
-              return (
-                <li key={s.label}>
-                  <Icon size={16} aria-hidden="true" />
-                  {s.value}
-                </li>
-              )
-            })}
-          </ul>
-        )}
       </div>
     </article>
   )

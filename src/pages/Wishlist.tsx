@@ -3,7 +3,7 @@ import ProductGrid from '../components/ProductGrid'
 import { useAuth } from '../context/AuthContext'
 import { useCatalogue } from '../data/CatalogueContext'
 import PreOwnedCard from '../components/PreOwnedCard'
-import { loadPreOwnedProducts } from '../data/preOwned/preOwnedRepository'
+import { usePreOwnedProducts } from '../data/preOwned/preOwnedRepository'
 import { useWishlist } from '../lib/wishlist'
 
 export default function Wishlist() {
@@ -11,7 +11,8 @@ export default function Wishlist() {
   const { allProducts } = useCatalogue()
   const { ids, toggle } = useWishlist(user?.id ?? null)
   const saved = allProducts.filter((p) => ids.includes(p.id))
-  const savedPreOwned = loadPreOwnedProducts().filter((p) => ids.includes(p.id))
+  const { products: preOwnedProducts } = usePreOwnedProducts()
+  const savedPreOwned = preOwnedProducts.filter((p) => ids.includes(p.id))
 
   return (
     <main className="cat-page">

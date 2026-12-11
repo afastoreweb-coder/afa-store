@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Dialog } from './ConfirmDialog'
 import { statusLabel } from './categoryMeta'
-import { SPEC_FIELDS } from '../../lib/specFields'
 import { getPrivateDetails } from '../../services/productsService'
 import { formatLkr } from '../../format'
+import SafeImage from '../SafeImage'
 import { stockOf } from '../../types/products'
 import type { PrivateDetails, StoreProduct } from '../../types/products'
 
@@ -17,7 +17,7 @@ export default function DetailsDialog({ product, onClose, onEdit }: { product: S
     return () => { alive = false }
   }, [product.id])
 
-  const specs = SPEC_FIELDS[product.category].filter((f) => product.specs[f.key])
+  const specs = product.specs.filter((s) => s.visible && s.value)
   const row = (label: string, value: string | null | undefined) => (
     <div className="adm-detail-row"><dt>{label}</dt><dd>{value || '—'}</dd></div>
   )
@@ -30,7 +30,7 @@ export default function DetailsDialog({ product, onClose, onEdit }: { product: S
       </>
     }>
       <div className="adm-detail-top">
-        {product.main_image_url ? <img src={product.main_image_url} alt="" /> : <span className="adm-detail-noimg" aria-hidden="true" />}
+        <SafeImage src={product.main_image_url} fallback={<span className="adm-detail-noimg" aria-hidden="true" />} />
         <div>
           <h3>{product.name}</h3>
           <p>{[product.brand_name, product.category].filter(Boolean).join(' · ')}</p>
@@ -57,7 +57,7 @@ export default function DetailsDialog({ product, onClose, onEdit }: { product: S
       {specs.length > 0 && (
         <>
           <h4>Specifications</h4>
-          <dl className="adm-detail-grid">{specs.map((f) => row(f.label, product.specs[f.key]))}</dl>
+          <dl className="adm-detail-grid">{specs.map((s) => row(s.label, s.value))}</dl>
         </>
       )}
       {(product.short_description || product.full_description) && (

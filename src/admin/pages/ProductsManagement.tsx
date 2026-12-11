@@ -15,6 +15,7 @@ import { PRODUCT_CATEGORIES, PRODUCT_STATUSES, CATEGORY_PLURAL, CATEGORY_SLUG, c
 import type { ProductCategory, ProductStatus, StockFilter, StoreProduct } from '../types/products'
 import { statusLabel } from '../components/products/categoryMeta'
 import * as service from '../services/productsService'
+import { deletionMessage } from '../services/contentDeletion'
 import '../admin.css'
 
 const PAGE_SIZE = 5
@@ -118,11 +119,23 @@ function ProductsContent() {
   }
 
   const confirmDelete = async () => {
-    if (!deleteFor) return
-    setDialogBusy(true)
-    await perform(deleteFor.id, () => service.deleteProduct(deleteFor.id), `${deleteFor.name} was deleted.`)
-    setDialogBusy(false); setDeleteFor(null)
-    setSelected((s) => s.filter((id) => id !== deleteFor.id))
+    if (!deleteFor || dialogBusy) return // a second click while the first deletion runs does nothing
+    const target = deleteFor
+    setDialogBusy(true); setBusyId(target.id); setNotice(null)
+    try {
+      const result = await service.deleteProduct(target.id)
+      // The database record is gone: update the screen immediately, then reload the real data.
+      setProducts((list) => (list ? list.filter((p) => p.id !== target.id) : list))
+      setSelected((s) => s.filter((id) => id !== target.id))
+      setDeleteFor(null)
+      const message = deletionMessage(`“${target.name}”`, result)
+      setNotice({ kind: message.ok ? 'ok' : 'error', text: message.text })
+      await load()
+    } catch (e) {
+      // Nothing was deleted (the database transaction is all-or-nothing), so the item stays in the list.
+      setDeleteFor(null)
+      setNotice({ kind: 'error', text: `“${target.name}” was not deleted. ${e instanceof Error ? e.message : 'Something went wrong.'}` })
+    } finally { setDialogBusy(false); setBusyId(null) }
   }
   const saveStock = async (values: Record<string, number>) => {
     if (!stockFor) return
@@ -206,7 +219,11 @@ function ProductsContent() {
       {detailsFor && <DetailsDialog product={detailsFor} onClose={() => setDetailsFor(null)} onEdit={() => { setForm({ product: detailsFor }); setDetailsFor(null) }} />}
       {deleteFor && (
         <ConfirmDialog title="Delete product" confirmLabel="Delete product" danger busy={dialogBusy} onConfirm={() => void confirmDelete()} onCancel={() => setDeleteFor(null)}>
-          <p>Permanently delete <b>{deleteFor.name}</b> and all of its variants and specifications? This cannot be undone.</p>
+          <p>Permanently delete the product <b>{deleteFor.name}</b>? This cannot be undone.</p>
+          <p>This removes the product record, its {deleteFor.variants.length} variant{deleteFor.variants.length === 1 ? '' : 's'} (storage and colours), specifications, highlights and descriptions from the database.
+            {deleteFor.images.length > 0
+              ? ` Its ${deleteFor.images.length} uploaded image${deleteFor.images.length === 1 ? '' : 's'} will also be deleted from Supabase Storage, except any file that another product still uses.`
+              : ' It has no uploaded images.'}</p>
           <p className="adm-form-hint">To keep the record but remove it from the website, use Hide or Archive instead.</p>
         </ConfirmDialog>
       )}

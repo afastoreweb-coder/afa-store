@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, ChevronDown, ExternalLink, Eye, GripVertic
 import AdminLayout from '../components/AdminLayout'
 import AdminGate from '../components/AdminGate'
 import ConfirmDialog from '../components/products/ConfirmDialog'
+import { deletionMessage } from '../services/contentDeletion'
 import {
   LAPTOP_MAX_BYTES, createLaptopPoster, deleteLaptopPoster, listLaptopPosters, reorderLaptopPosters,
   replaceLaptopPosterImage, setLaptopPosterPublished, updateLaptopPosterText, validateLaptopFile,
@@ -204,10 +205,16 @@ function Manager() {
 
   const confirmDelete = async () => {
     const p = deleting
-    if (!p) return
+    if (!p || rowBusy) return // a second click while the first deletion runs does nothing
     setDeleting(null); setRowBusy(true); setNotice(null)
-    try { await deleteLaptopPoster(p.id, p.image_path); setPosters((ps) => ps.filter((x) => x.id !== p.id)); ok(`“${p.title}” was deleted and removed from the website.`) }
-    catch (e) { fail(e, 'Could not delete the poster.') }
+    try {
+      const result = await deleteLaptopPoster(p.id)
+      setPosters((ps) => ps.filter((x) => x.id !== p.id)) // the record is gone: update the screen immediately
+      const message = deletionMessage(`“${p.title}”`, result)
+      if (message.ok) ok(message.text.replace(/ was deleted\./, ' was deleted and removed from the website.'))
+      else setNotice({ kind: 'error', text: message.text })
+    }
+    catch (e) { fail(e, `“${p.title}” was not deleted.`) }
     finally { setRowBusy(false) }
   }
 
@@ -300,8 +307,9 @@ function Manager() {
         </div>}
 
       {form && <PosterForm poster={form.poster} count={posters.length} nextOrder={nextOrder} onClose={() => setForm(null)} onSaved={onSaved} />}
-      {deleting && <ConfirmDialog title="Delete poster?" confirmLabel="Delete poster" onConfirm={() => void confirmDelete()} onCancel={() => setDeleting(null)}>
-        <p><strong>{deleting.title}</strong> will be removed from the laptop display and its image file deleted. This cannot be undone.</p>
+      {deleting && <ConfirmDialog title="Delete poster?" confirmLabel="Delete poster" danger busy={rowBusy} onConfirm={() => void confirmDelete()} onCancel={() => setDeleting(null)}>
+        <p>Permanently delete the homepage banner <strong>{deleting.title}</strong>? This cannot be undone.</p>
+        <p>It is removed from the laptop display and from the database, and its image file is deleted from Supabase Storage unless another record still uses it.</p>
       </ConfirmDialog>}
       {confirmReplace && selected && <ConfirmDialog title="Replace poster image?" confirmLabel="Replace image" onConfirm={() => void doReplace()} onCancel={() => setConfirmReplace(false)}>
         <p>This replaces the current image for <strong>{selected.title}</strong>. The old image file is removed once the new one is saved.</p>

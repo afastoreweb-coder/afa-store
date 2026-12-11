@@ -3,6 +3,7 @@ import type { MouseEvent as ReactMouseEvent } from 'react'
 import { Archive, ChevronLeft, ChevronRight, Eye, EyeOff, Image as ImageIcon, MoreHorizontal, Package, Pencil, Send, Trash2, Undo2, Boxes } from 'lucide-react'
 import { CATEGORY_ICON, pageList, statusLabel } from './categoryMeta'
 import { formatLkr } from '../../format'
+import SafeImage from '../SafeImage'
 import { stockOf, stockState } from '../../types/products'
 import type { StoreProduct } from '../../types/products'
 
@@ -87,7 +88,7 @@ export default function ProductsTable({ view, products, total, page, pageSize, s
                 return (
                   <tr key={p.id} className={busyId === p.id ? 'is-busy' : undefined}>
                     <td className="c-check"><input type="checkbox" checked={selected.includes(p.id)} onChange={(e) => onSelect(e.target.checked ? [...selected, p.id] : selected.filter((x) => x !== p.id))} aria-label={`Select ${p.name}`} /></td>
-                    <td className="adm-prod-image">{p.main_image_url ? <img src={p.main_image_url} alt="" loading="lazy" /> : <span><Package size={22} aria-hidden="true" /></span>}</td>
+                    <td className="adm-prod-image"><SafeImage src={p.main_image_url} fallback={<span><Package size={22} aria-hidden="true" /></span>} /></td>
                     <td className="adm-prod-info"><div className="adm-prod-name">{p.name}</div><div className="adm-prod-sub">{variantLine(p)}</div></td>
                     <td><span className="adm-cat-pill"><Icon size={18} aria-hidden="true" />{p.category === 'iPhone' ? 'iPhone' : p.category}</span></td>
                     <td className="adm-price">{formatLkr(p.selling_price_lkr)}</td>
@@ -108,7 +109,7 @@ export default function ProductsTable({ view, products, total, page, pageSize, s
         <div className="adm-product-grid">
           {products.map((p) => (
             <article key={p.id} className="adm-product-tile">
-              <div className="adm-tile-image">{p.main_image_url ? <img src={p.main_image_url} alt="" loading="lazy" /> : <Package size={30} aria-hidden="true" />}</div>
+              <div className="adm-tile-image"><SafeImage src={p.main_image_url} fallback={<Package size={30} aria-hidden="true" />} /></div>
               <strong>{p.name}</strong>
               <span>{variantLine(p)}</span>
               <b>{formatLkr(p.selling_price_lkr)}</b>

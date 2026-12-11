@@ -39,8 +39,25 @@ export interface ProductVariant {
   sku: string
 }
 
-/** category-specific specification values, keyed by SpecField.key */
-export type SpecValues = Record<string, string>
+/**
+ * One specification row. Rows are free-form (any name, any value) and ordered; `visible` controls the public product page.
+ * `ref` links a row to one of the legacy `product_specs` JSON keys (display / camera / performance) so storefront features
+ * that still read those keys keep working.
+ */
+export interface SpecItem {
+  label: string
+  value: string
+  visible: boolean
+  ref?: { group: 'display' | 'camera' | 'performance'; key: string }
+}
+
+/** One product highlight shown beside the main product information. `icon` is a name from lib/highlightIcons.ts. */
+export interface HighlightItem {
+  title: string
+  text: string
+  icon: string
+  visible: boolean
+}
 
 export interface StoreProduct {
   id: string
@@ -60,7 +77,8 @@ export interface StoreProduct {
   variants: ProductVariant[]
   images: string[]
   main_image_url: string | null
-  specs: SpecValues
+  specs: SpecItem[]
+  highlights: HighlightItem[]
   created_at: string | null
 }
 
@@ -86,6 +104,16 @@ export interface VariantDraft {
   sku: string
 }
 
+export interface SpecDraft extends SpecItem {
+  /** Local React key. */
+  key: string
+}
+
+export interface HighlightDraft extends HighlightItem {
+  /** Local React key. */
+  key: string
+}
+
 export interface ImageDraft {
   key: string
   /** Public URL (existing image) or object URL (new file preview). */
@@ -106,7 +134,8 @@ export interface ProductDraft {
   images: ImageDraft[]
   short_description: string
   full_description: string
-  specs: SpecValues
+  specs: SpecDraft[]
+  highlights: HighlightDraft[]
   status: ProductStatus
   is_visible: boolean
   private: PrivateDetails
@@ -127,7 +156,7 @@ export function emptyDraft(category: ProductCategory = 'iPhone'): ProductDraft {
   return {
     brand_name: 'Apple', name: '', category, model_number: '', condition: 'brand_new',
     selling_price_lkr: '', original_price_lkr: '', variants: [emptyVariant()], images: [],
-    short_description: '', full_description: '', specs: {}, status: 'draft', is_visible: true,
+    short_description: '', full_description: '', specs: [], highlights: [], status: 'draft', is_visible: true,
     private: { ...EMPTY_PRIVATE },
   }
 }

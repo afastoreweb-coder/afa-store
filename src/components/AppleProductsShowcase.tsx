@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import ProductCard from './ProductCard'
@@ -35,7 +35,10 @@ function TileImage({ slug, catalogueImage }: { slug: string; catalogueImage: str
     [slug, catalogueImage],
   )
   const [i, setI] = useState(0)
-  useEffect(() => setI(0), [sources])
+  const [dead, setDead] = useState(false)
+  useEffect(() => { setI(0); setDead(false) }, [sources])
+  // Every source failed: neutral placeholder instead of the browser's broken-image icon.
+  if (dead) return <span className="aps__tile-ph" aria-hidden="true" />
   return (
     <img
       key={sources[i]}
@@ -44,7 +47,7 @@ function TileImage({ slug, catalogueImage }: { slug: string; catalogueImage: str
       loading="lazy"
       decoding="async"
       draggable={false}
-      onError={() => setI((n) => (n < sources.length - 1 ? n + 1 : n))}
+      onError={() => (i < sources.length - 1 ? setI(i + 1) : setDead(true))}
     />
   )
 }
@@ -92,14 +95,43 @@ export default function AppleProductsShowcase() {
   const perPage = usePerPage()
 
   const products = byKind[kind]
-  const pages = Math.max(1, Math.ceil(products.length / perPage))
+  // Phones and tablets (fewer than 4 cards per page) use a native swipe strip with scroll-snap and a peek of the
+  // next card; desktop keeps the paged slide. In swipe mode every card is one "page" so the arrows and dots follow it.
+  const swipe = perPage < 4
+  const pages = Math.max(1, swipe ? products.length : Math.ceil(products.length / perPage))
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const scrollFromUser = useRef(true)
 
   // Back to the first page when the category or the number of cards per page changes.
-  useEffect(() => setPage(0), [kind, perPage])
+  useEffect(() => {
+    setPage(0)
+    if (viewportRef.current) viewportRef.current.scrollLeft = 0
+  }, [kind, perPage])
   const current = Math.min(page, pages - 1)
 
   // Last page slides only as far as needed so it is always a full row.
   const start = Math.max(0, Math.min(current * perPage, products.length - perPage))
+
+  const goToPage = useCallback((i: number) => {
+    setPage(i)
+    const vp = viewportRef.current
+    const slide = vp?.querySelectorAll<HTMLElement>('.aps__slide')[i]
+    if (!vp || !slide || !swipe) return
+    scrollFromUser.current = false
+    vp.scrollTo({ left: slide.offsetLeft - parseFloat(getComputedStyle(vp).scrollPaddingLeft || '0'), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    window.setTimeout(() => { scrollFromUser.current = true }, 600)
+  }, [swipe])
+
+  // Keep the arrows and dots in step with a finger swipe.
+  const onViewportScroll = useCallback(() => {
+    if (!swipe || !scrollFromUser.current) return
+    const vp = viewportRef.current
+    if (!vp) return
+    const slides = vp.querySelectorAll<HTMLElement>('.aps__slide')
+    if (slides.length < 2) return
+    const step = slides[1].offsetLeft - slides[0].offsetLeft
+    if (step > 0) setPage(Math.min(slides.length - 1, Math.max(0, Math.round(vp.scrollLeft / step))))
+  }, [swipe])
 
   const onSave = (id: string) => {
     if (!user) {
@@ -174,7 +206,7 @@ export default function AppleProductsShowcase() {
         ) : (
           <>
             <div className="aps__carousel">
-              <div className="aps__viewport">
+              <div className={`aps__viewport${swipe ? ' is-swipe' : ''}`} ref={viewportRef} onScroll={onViewportScroll}>
                 <div
                   className="aps__track"
                   style={{ ['--n' as string]: perPage, ['--start' as string]: start }}
@@ -191,9 +223,12 @@ export default function AppleProductsShowcase() {
 
             {pages > 1 && (
               <div className="aps__nav">
-                <button type="button" className="aps__arrow" aria-label="Previous products" onClick={() => setPage((current - 1 + pages) % pages)}>
+                <button type="button" className="aps__arrow" aria-label="Previous products" onClick={() => goToPage((current - 1 + pages) % pages)}>
                   <ChevronLeft size={20} aria-hidden="true" />
                 </button>
+                {pages > 8 ? (
+                  <span className="aps__count" aria-live="polite">{current + 1} / {pages}</span>
+                ) : (
                 <div className="aps__dots" role="group" aria-label="Product pages">
                   {Array.from({ length: pages }, (_, i) => (
                     <button
@@ -202,11 +237,12 @@ export default function AppleProductsShowcase() {
                       className={`aps__dot${i === current ? ' is-active' : ''}`}
                       aria-label={`Page ${i + 1} of ${pages}`}
                       aria-current={i === current}
-                      onClick={() => setPage(i)}
+                      onClick={() => goToPage(i)}
                     />
                   ))}
                 </div>
-                <button type="button" className="aps__arrow" aria-label="Next products" onClick={() => setPage((current + 1) % pages)}>
+                )}
+                <button type="button" className="aps__arrow" aria-label="Next products" onClick={() => goToPage((current + 1) % pages)}>
                   <ChevronRight size={20} aria-hidden="true" />
                 </button>
               </div>

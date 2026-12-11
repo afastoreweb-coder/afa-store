@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Boxes, ChevronDown, ChevronRight, ImageIcon, Laptop, LayoutGrid, Monitor, Users, Package, Settings, ShoppingBag, Store, Smartphone, BarChart3, Phone, Bell, ShieldCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -117,6 +118,23 @@ function SettingsNav({ item }: { item: NavItem }) {
 
 export default function Sidebar() {
   const location = useLocation()
+  const navRef = useRef<HTMLElement>(null)
+  const [pill, setPill] = useState<{ top: number; height: number } | null>(null)
+
+  // Slide the gold indicator to the active menu item whenever the page (or window size) changes.
+  useLayoutEffect(() => {
+    const place = () => {
+      const nav = navRef.current
+      const active = nav?.querySelector<HTMLElement>('.adm-nav-item.is-active, .adm-subnav-item.is-active')
+      if (!nav || !active) { setPill(null); return }
+      const n = nav.getBoundingClientRect(), a = active.getBoundingClientRect()
+      setPill({ top: a.top - n.top + 8, height: Math.max(a.height - 16, 12) })
+    }
+    place()
+    const t = window.setTimeout(place, 60) // after sub-menus finish opening
+    window.addEventListener('resize', place)
+    return () => { window.clearTimeout(t); window.removeEventListener('resize', place) }
+  }, [location.pathname, location.search])
   return (
     <aside className="adm-sidebar" aria-label="Admin sidebar">
       <div className="adm-brand">
@@ -127,7 +145,8 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <nav aria-label="Admin navigation" className="adm-nav">
+      <nav ref={navRef} aria-label="Admin navigation" className="adm-nav">
+        <span className={`adm-nav-pill${pill ? ' is-on' : ''}`} style={pill ? { transform: `translateY(${pill.top}px)`, height: pill.height } : undefined} aria-hidden="true" />
         {NAV.map((group) => (
           <div key={group.heading} className="adm-nav-group">
             <div className="adm-nav-heading">{group.heading}</div>

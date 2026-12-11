@@ -95,13 +95,25 @@
   .site-footer .footer-contact address { display: flex; flex-wrap: wrap; gap: 16px 40px; }
 }
 
+/* Room for the floating WhatsApp button (54px + 24px offset) so it never covers the copyright row or links */
+@media (max-width: 1179px) {
+  .site-footer .footer-bottom { padding-bottom: calc(30px + 64px + env(safe-area-inset-bottom, 0px)); }
+  .site-footer .footer-col li a { min-height: 44px; }
+  .site-footer .footer-legal a { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-footer .footer-contact a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 699px) {
   .site-footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
   .site-footer .footer-col li a { min-height: 44px; max-width: none; } /* easy tap targets */
   .site-footer .footer-contact address { flex-direction: column; gap: 6px; }
   .site-footer .footer-contact p { min-height: 44px; align-items: center; }
-  .site-footer .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .site-footer .footer-inner { width: min(100% - 32px, 1480px); }
+  .site-footer .footer-bottom { flex-direction: column; align-items: center; text-align: center; padding-bottom: calc(30px + 56px + env(safe-area-inset-bottom, 0px)); }
+  .site-footer .footer-legal { justify-content: center; }
+  .site-footer .footer-contact p { min-width: 0; }
+  .site-footer .footer-blurb { font-size: 15px; }
   .site-footer .footer-legal li + li { margin-left: 16px; padding-left: 16px; }
 }
 @media (max-width: 359px) {

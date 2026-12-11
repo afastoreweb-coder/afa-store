@@ -18,6 +18,8 @@ export interface MacColour {
 export interface MacModel {
   id: string
   name: string
+  modelNumber?: string
+  description?: string
   family: MacFamily
   /** e.g. "13-inch" */
   screen: string
@@ -29,5 +31,11 @@ export interface MacModel {
   price: number | null
   headline: string
   colours: MacColour[]
+  /** every product image, main image first; fallback when a colour image fails */
+  images?: string[]
+  /** every specification published for the model (Supabase `product_specs` + variant storage); detail page only */
+  specItems?: { label: string; value: string }[]
+  /** admin-configured highlights, when the shop has entered any; detail page only */
+  highlights?: { title: string; text?: string; icon?: string }[]
   detailPath: string
 }

@@ -75,3 +75,11 @@
 
 /* Tablet and mobile: the whole composition simply scales down with the viewport width
    (same ratio, so the screen stays locked to the frame). No horizontal overflow is possible. */
+
+/* Phone: the frame art has wide empty margins, so the stage is made wider than the screen and centred. The ratio is
+   unchanged (nothing is stretched) and the clipped margins are only the faded gold arcs, so the screen reads at ~91% of the width. */
+@media (max-width: 700px) {
+  .macbook-showcase { padding: 8px 0; }
+  .macbook-showcase__stage { width: 138%; max-width: none; margin-left: -19%; }
+}
+.macbook-showcase__screen { box-shadow: 0 0 0 1px rgba(var(--ac-rgb, 212, 175, 55), 0.16); }

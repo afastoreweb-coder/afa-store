@@ -1,6 +1,7 @@
 import { requireSupabase } from '../../lib/supabase'
 import { STORE_LOGO_BUCKET, STORE_SETTINGS_COLUMNS, STORE_SETTINGS_ID, STORE_SETTINGS_TABLE, withLogoUrl } from '../../data/storeSettings'
 import type { StoreSettings, StoreSettingsRow } from '../../data/storeSettings'
+import { releaseMedia } from './contentDeletion'
 
 /**
  * Persistence for General Information. Authorisation is enforced by RLS and Storage policies
@@ -131,6 +132,6 @@ export async function saveStoreSettings(input: { values: StoreFormValues; logoFi
     if (uploaded) await removeFile(uploaded)
     throw new Error((error?.message || 'The settings could not be saved. You may not have permission to change store settings.') + (currentLogoPath ? ' Your previous settings and logo were kept.' : ''))
   }
-  if (currentLogoPath && currentLogoPath !== logo_path) await removeFile(currentLogoPath)
+  if (currentLogoPath && currentLogoPath !== logo_path) await releaseMedia([{ value: currentLogoPath, bucket: STORE_LOGO_BUCKET }])
   return withLogoUrl(data as StoreSettingsRow)
 }

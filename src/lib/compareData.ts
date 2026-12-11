@@ -1,4 +1,5 @@
 import { requireSupabase } from './supabase'
+import { resolveImageUrl } from './productImages'
 import { IPHONE_18_PRO_MAX_PRODUCT_ID } from './productSpecs'
 import { IPHONE_18_PRO_MAX_PATH } from '../data/routes'
 
@@ -60,21 +61,8 @@ const asBool = (v: unknown): boolean | null => {
 }
 
 function imageUrl(v: unknown): string | null {
-  const s = asStr(v)
-
-  if (!s) return null
-
-  // Local and absolute image URLs are supported.
-  if (
-    s.startsWith('/') ||
-    s.startsWith('http') ||
-    s.startsWith('data:')
-  ) {
-    return s
-  }
-
-  // Supabase Storage is disabled during frontend preparation.
-  return null
+  // Same resolver as the catalogue and the admin dashboard (lib/productImages).
+  return resolveImageUrl(asStr(v))
 }
 
 /* ---------------- products ---------------- */

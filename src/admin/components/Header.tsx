@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, Calendar, ChevronDown, Menu } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { EMBLEM_96 } from '../../components/Logo'
 import { useNotificationCount } from '../lib/notificationCount'
 import '../stock.css'
+import NotificationPanel from './NotificationPanel'
 
 interface Props { onOpenMenu: () => void }
 
@@ -31,19 +32,29 @@ export default function Header({ onOpenMenu }: Props) {
   const isHomepage = location.pathname.startsWith('/admin/homepage')
   const isHero = location.pathname.startsWith('/admin/homepage/hero')
   const isLaptop = location.pathname.startsWith('/admin/homepage/laptop')
-  const navigate = useNavigate()
   const alertTotal = useNotificationCount()
   const [profileOpen, setProfileOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const notificationRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!profileOpen) return
-    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setProfileOpen(false) }
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setProfileOpen(false) }
+    if (!profileOpen && !notificationsOpen) return
+    const close = (e: MouseEvent) => {
+      const target = e.target as Node
+      if (profileOpen && !ref.current?.contains(target)) setProfileOpen(false)
+      if (notificationsOpen && !notificationRef.current?.contains(target)) setNotificationsOpen(false)
+    }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setProfileOpen(false)
+        setNotificationsOpen(false)
+      }
+    }
     document.addEventListener('mousedown', close)
     document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
-  }, [profileOpen])
+  }, [profileOpen, notificationsOpen])
 
   return (
     <header className="adm-header">
@@ -59,11 +70,16 @@ export default function Header({ onOpenMenu }: Props) {
           <Calendar size={20} aria-hidden="true" />
           <span>{stamp.format(now)}</span>
         </div>
-        <button type="button" className="adm-round-btn" aria-label={alertTotal > 0 ? `Notifications: ${alertTotal} unread` : 'Notifications'}
-          title={alertTotal > 0 ? `${alertTotal} unread notifications` : 'No new notifications'} onClick={() => navigate('/admin/settings/notifications')}>
-          <Bell size={20} aria-hidden="true" />
-          {alertTotal > 0 && <span className={`adm-notif-count`} aria-hidden="true">{alertTotal > 99 ? '99+' : alertTotal}</span>}
-        </button>
+        <div className="adm-notification-wrap" ref={notificationRef}>
+          <button type="button" className="adm-round-btn" aria-label={alertTotal > 0 ? `Notifications: ${alertTotal} unread` : 'Notifications'}
+            aria-expanded={notificationsOpen} aria-haspopup="dialog"
+            title={alertTotal > 0 ? `${alertTotal} unread notifications` : 'Notifications'}
+            onClick={() => { setNotificationsOpen((open) => !open); setProfileOpen(false) }}>
+            <Bell size={20} aria-hidden="true" />
+            {alertTotal > 0 && <span className="adm-notif-count" aria-hidden="true">{alertTotal > 99 ? '99+' : alertTotal}</span>}
+          </button>
+          {notificationsOpen && <NotificationPanel onClose={() => setNotificationsOpen(false)} />}
+        </div>
         <div className="adm-profile-wrap" ref={ref}>
           <button type="button" className="adm-pill adm-profile" aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)}>
             <span className="adm-avatar"><img src={EMBLEM_96} alt="" width={28} height={26} /></span>

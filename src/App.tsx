@@ -1,8 +1,14 @@
-import { Outlet, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import PageTransition from './components/PageTransition'
+import ScrollProgress from './components/ScrollProgress'
+import FloatingWhatsApp from './components/FloatingWhatsApp'
+import { useHeartBurst } from './lib/useHeartBurst'
 import Home from './pages/Home'
 import LoginPage from './pages/auth/LoginPage'
+import AdminLoginPage from './pages/auth/AdminLoginPage'
+import AdminPinPage from './pages/auth/AdminPinPage'
 import SignupPage from './pages/auth/SignupPage'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import ComingSoon from './pages/ComingSoon'
@@ -35,11 +41,15 @@ import NotificationsSettings from './admin/pages/NotificationsSettings'
 import SecurityAccount from './admin/pages/SecurityAccount'
 
 function Layout() {
+  useHeartBurst()
   return (
     <>
+      <ScrollProgress />
       <Navbar />
-      <Outlet />
+      <PageTransition />
       <Footer />
+      {/* One floating WhatsApp button for every customer page; the admin routes sit outside this Layout. */}
+      <FloatingWhatsApp />
     </>
   )
 }
@@ -49,6 +59,8 @@ export default function App() {
   return (
     <Routes>
       {/* Admin dashboard lives outside the customer Layout (no storefront navbar/footer). */}
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route path="/admin/pin" element={<AdminPinPage />} />
       <Route path="/admin" element={<DashboardOverview />} />
       <Route path="/admin/products" element={<ProductsManagement />} />
       <Route path="/admin/pre-owned" element={<PreOwnedManagement />} />

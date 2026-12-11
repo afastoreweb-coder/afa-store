@@ -7,6 +7,8 @@
 .afa-sales-heading p { margin:7px 0 0; color:var(--a-tx2,#a4a4a4); font-size:13px; }
 .afa-primary,.afa-secondary { min-height:42px; padding:0 17px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:650; cursor:pointer; }
 .afa-primary { color:#15110a; border:1px solid #e9c64b; background:linear-gradient(135deg,#f5d65b,#e9b92e); }
+.afa-sale-modal>footer .afa-primary.afa-record-sale, .afa-sale-modal>footer .afa-primary.afa-record-sale svg { color:#000000; }
+.afa-sale-modal>footer .afa-primary.afa-record-sale svg { stroke:#000000; }
 .afa-primary:hover { filter:brightness(1.06); }
 .afa-primary:disabled { opacity:.55; cursor:not-allowed; }
 .afa-secondary { color:#e9e9e9; border:1px solid #303030; background:#171717; }

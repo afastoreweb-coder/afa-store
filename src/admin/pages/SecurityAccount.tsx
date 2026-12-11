@@ -4,10 +4,11 @@ import type { ReactNode } from 'react'
 import {
   AlertTriangle, Camera, Check, CheckCircle2, ChevronRight, ClipboardList,
   Eye, EyeOff, Home, KeyRound, Laptop, Lock, LogOut, Mail, Monitor, Pencil, Phone,
-  RefreshCw, ShieldCheck, Smartphone, UserRound, Users, X, Clock, Copy, ShieldAlert,
+  RefreshCw, ShieldCheck, Smartphone, UserRound, Users, X, Clock, Copy,
 } from 'lucide-react'
 import AdminLayout from '../components/AdminLayout'
 import AdminGate from '../components/AdminGate'
+import AdminAccountManager from '../components/AdminAccountManager'
 import { requireSupabase } from '../../lib/supabase'
 import '../admin.css'
 import './security-account.css'
@@ -63,6 +64,10 @@ function Manager() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPasswords, setShowPasswords] = useState([false, false, false])
   const [savingPassword, setSavingPassword] = useState(false)
+  const [currentPin, setCurrentPin] = useState('')
+  const [newPin, setNewPin] = useState('')
+  const [confirmPin, setConfirmPin] = useState('')
+  const [savingPin, setSavingPin] = useState(false)
 
   const [factors, setFactors] = useState<Factor[]>([])
   const [mfaLoading, setMfaLoading] = useState(false)
@@ -172,6 +177,26 @@ function Manager() {
     finally { setSavingPassword(false) }
   }
 
+  const changeAdminPin = async () => {
+    if (savingPin) return
+    setNotice(null)
+    if (!/^\d{4}$/.test(currentPin) || !/^\d{4}$/.test(newPin) || !/^\d{4}$/.test(confirmPin)) {
+      setNotice({ kind: 'error', text: 'All PIN fields must contain exactly four digits.' }); return
+    }
+    if (newPin !== confirmPin) { setNotice({ kind: 'error', text: 'New PIN and confirmation do not match.' }); return }
+    if (newPin === currentPin) { setNotice({ kind: 'error', text: 'Choose a different PIN.' }); return }
+    setSavingPin(true)
+    try {
+      const { data, error } = await supabase.functions.invoke('manage-admin-pin', { body: { action: 'change', currentPin, pin: newPin } })
+      if (error) throw new Error(error.message)
+      if (data?.error) throw new Error(data.error)
+      await addLog('pin_changed', 'Administrator dashboard PIN was changed.')
+      setCurrentPin(''); setNewPin(''); setConfirmPin('')
+      setNotice({ kind: 'ok', text: 'Your dashboard PIN has been changed successfully.' })
+    } catch (e) { setNotice({ kind: 'error', text: e instanceof Error ? e.message : 'Could not change dashboard PIN.' }) }
+    finally { setSavingPin(false) }
+  }
+
   const startEnrollment = async () => {
     setMfaLoading(true); setNotice(null)
     try {
@@ -243,6 +268,16 @@ function Manager() {
             </div>
           </SectionCard>
 
+          <SectionCard icon={<ShieldCheck size={26}/>} title="Dashboard Security PIN" description="Change the four-digit PIN required after administrator login.">
+            <div className="sa-pin-grid">
+              <label className="sa-field"><span>Current PIN *</span><input type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\D/g,'').slice(0,4))} placeholder="••••"/></label>
+              <label className="sa-field"><span>New PIN *</span><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\D/g,'').slice(0,4))} placeholder="••••"/></label>
+              <label className="sa-field"><span>Confirm New PIN *</span><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\D/g,'').slice(0,4))} placeholder="••••"/></label>
+            </div>
+            <p className="sa-muted">Your PIN is verified by the secure manage-admin-pin Edge Function. It is never stored as plain text.</p>
+            <div className="sa-actions"><button type="button" className="sa-btn primary" onClick={()=>void changeAdminPin()} disabled={savingPin || currentPin.length!==4 || newPin.length!==4 || confirmPin.length!==4}><KeyRound size={16}/>{savingPin?'Changing PIN…':'Change Dashboard PIN'}</button></div>
+          </SectionCard>
+
           <SectionCard icon={<KeyRound size={26}/>} title="Change Password" description="Update your account password.">
             <div className="sa-password-grid"><div className="sa-password-fields">
               <PasswordField label="Current Password" value={currentPassword} onChange={setCurrentPassword} visible={showPasswords[0]} onToggle={() => setShowPasswords(v => v.map((x,i) => i===0?!x:x))} autoComplete="current-password"/>
@@ -253,10 +288,10 @@ function Manager() {
             <div className="sa-actions"><button type="button" className="sa-btn primary" onClick={() => void changePassword()} disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword}><Lock size={16}/>{savingPassword?'Updating…':'Update Password'}</button></div>
           </SectionCard>
 
-          <SectionCard icon={<Users size={26}/>} title="Admin Access & Permissions" description="Manage authorised dashboard users and their access permissions.">
+          <SectionCard icon={<Users size={26}/>} title="Current Admin Access" description="Your signed-in administrator account.">
             <div className="sa-access-current"><div className="sa-user-avatar">{initials}</div><div className="sa-user-copy"><strong>{profile?.name || 'Current account'}</strong><small>{profile?.email}</small></div><span className="sa-role">{roleLabel(profile?.role ?? '')}</span><span className="sa-status"><i/>Signed in</span></div>
-            <div className="sa-limitation"><ShieldAlert size={18}/><div><strong>Staff and permission management needs a trusted server-side admin function.</strong><p>This project currently authorises dashboard access through the trusted Supabase <code>app_metadata.role</code> claim. The browser cannot safely create staff accounts or change that claim. No demo users or editable permission records are shown here.</p></div></div>
           </SectionCard>
+          <AdminAccountManager />
         </div>
 
         <div className="sa-column">

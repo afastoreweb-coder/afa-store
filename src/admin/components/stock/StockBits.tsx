@@ -1,5 +1,6 @@
 import { Smartphone } from 'lucide-react'
 import { CATEGORY_ICON } from '../products/categoryMeta'
+import SafeImage from '../SafeImage'
 import type { ProductCategory } from '../../types/products'
 import { STATUS_LABEL, TYPE_LABEL } from '../../types/stock'
 import type { StockItemType, StockStatus } from '../../types/stock'
@@ -13,7 +14,7 @@ export function Thumb({ src, category, size = 'md' }: { src: string | null; cate
   const Icon = category ? CATEGORY_ICON[category] : Smartphone
   return (
     <span className={`adm-st-thumb ${size}`}>
-      {src ? <img src={src} alt="" loading="lazy" /> : <Icon size={size === 'lg' ? 30 : 22} aria-hidden="true" />}
+      <SafeImage src={src} fallback={<Icon size={size === 'lg' ? 30 : 22} aria-hidden="true" />} />
     </span>
   )
 }

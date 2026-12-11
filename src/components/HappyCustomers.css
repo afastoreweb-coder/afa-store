@@ -16,7 +16,53 @@
 .afa-featured-poster{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:256px;height:436px;padding:12px;border:2px solid #d7ad31;border-radius:31px;background:#17171b;box-shadow:0 0 32px rgba(216,174,51,.12);display:flex;align-items:center;justify-content:center;overflow:hidden;animation:afa-poster-enter .45s ease both}
 .afa-featured-poster img{display:block;width:100%;height:100%;object-fit:contain;border-radius:18px}
 @keyframes afa-poster-enter{from{opacity:.55;transform:translateY(-48%) scale(.985)}to{opacity:1;transform:translateY(-50%) scale(1)}}
-.afa-happy-mobile-controls{display:none}
-@media(max-width:900px){.afa-happy-inner{height:540px}.afa-orbit-area{width:70%}.afa-orbit-ring{width:480px;height:480px}.afa-orbit-poster{width:76px;height:78px}.afa-happy-copy{width:240px}.afa-happy-copy h2{font-size:26px}.afa-featured-poster{width:220px;height:370px;right:1%}}
-@media(max-width:640px){.afa-happy{padding:42px 18px}.afa-happy-inner{height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:22px}.afa-orbit-area{position:relative;left:auto;top:auto;width:100%;height:auto;display:flex;flex-direction:column;align-items:center;gap:8px}.afa-orbit-ring,.afa-orbit-poster{display:none}.afa-happy-copy{position:static;transform:none;width:100%}.afa-happy-copy h2{font-size:29px}.afa-featured-poster{position:relative;right:auto;top:auto;transform:none;width:min(78vw,300px);height:min(112vw,480px);max-height:480px;animation:none}.afa-happy-mobile-controls{display:flex;align-items:center;justify-content:center;gap:28px;color:#e9c04b}.afa-happy-mobile-controls button{width:38px;height:38px;border:1px solid rgba(243,195,63,.45);border-radius:50%;background:#17171b;color:#f3c33f;font-size:28px;line-height:1;cursor:pointer}}
-@media(prefers-reduced-motion:reduce){.afa-orbit-poster,.afa-featured-poster{transition:none!important;animation:none!important;scroll-behavior:auto}}
+/* Desktop (>=1101px): the stage wrapper is transparent so the poster keeps its absolute position in the orbit layout. */
+.afa-happy-stage{display:contents}
+.afa-happy-arrow,.afa-happy-count,.afa-happy-strip{display:none}
+.afa-happy-ph{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;background:#1f1f24;color:rgba(244,193,60,.55)}
+.afa-happy-ph svg{width:34%;height:auto;max-width:64px}
+.afa-happy-error{margin:0;text-align:center;font-size:16px;color:#eee8d9}
+
+/* Tablet + phone (<=1100px): stacked, no orbit. heading -> preview (arrows beside) -> thumbnail strip. */
+@media(max-width:1100px){
+  .afa-happy{padding:clamp(40px,7vw,64px) max(16px,env(safe-area-inset-left)) clamp(48px,8vw,72px)}
+  .afa-happy-inner{height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:clamp(20px,3vw,28px)}
+  .afa-orbit-area{position:relative;left:auto;top:auto;width:100%;height:auto;display:block}
+  .afa-orbit-ring,.afa-orbit-poster{display:none}
+  .afa-happy-copy{position:static;transform:none;width:100%;max-width:520px;margin:0 auto;pointer-events:auto}
+  .afa-happy-eyebrow{display:block;font-size:12px}
+  .afa-happy-copy h2{font-size:clamp(28px,7.2vw,40px);line-height:1.15;margin:8px 0 10px;text-wrap:balance}
+  .afa-happy-copy p{font-size:15px;margin:0 0 8px}
+  .afa-happy-stars{font-size:18px}
+  .afa-happy-name{font-size:16px;margin-top:8px}
+  .afa-happy-review{font-size:15px;-webkit-line-clamp:4}
+
+  .afa-happy-stage{display:grid;grid-template-columns:44px minmax(0,auto) 44px;align-items:center;justify-content:center;column-gap:clamp(10px,3vw,20px);width:100%;touch-action:pan-y}
+  .afa-featured-poster{position:relative;right:auto;top:auto;transform:none;animation:none;
+    grid-column:2;width:min(58vw,400px);height:auto;aspect-ratio:256/436;max-height:none;padding:clamp(8px,1.6vw,12px);border-radius:clamp(24px,5vw,31px);
+    box-shadow:0 0 38px rgba(216,174,51,.18)}
+  .afa-featured-poster img{border-radius:clamp(14px,3vw,19px)}
+  .afa-happy-arrow{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(243,195,63,.5);border-radius:50%;background:#17171b;color:#f3c33f;cursor:pointer;transition:background .2s,color .2s}
+  .afa-happy-arrow svg{width:22px;height:22px}
+  .afa-happy-arrow:hover,.afa-happy-arrow:focus-visible{background:#f3c33f;color:#0a0a0f}
+  .afa-happy-arrow:focus-visible,.afa-happy-thumb:focus-visible{outline:2px solid #f3c33f;outline-offset:3px}
+  .afa-happy-arrow.is-prev{grid-column:1;grid-row:1}
+  .afa-happy-arrow.is-next{grid-column:3;grid-row:1}
+  .afa-featured-poster{grid-row:1}
+
+  .afa-happy-strip{display:flex;gap:12px;width:100%;margin:0 auto;padding:6px max(16px,calc(50% - 30px));overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .afa-happy-strip::-webkit-scrollbar{display:none}
+  .afa-happy-thumb{flex:0 0 auto;width:clamp(56px,9vw,64px);aspect-ratio:1;padding:4px;border:1px solid rgba(211,166,49,.18);border-radius:13px;background:#141418;cursor:pointer;scroll-snap-align:center;opacity:.72;transition:opacity .2s,border-color .2s,box-shadow .2s,transform .2s}
+  .afa-happy-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:9px}
+  .afa-happy-thumb.is-selected{opacity:1;border:2px solid #f3c33f;box-shadow:0 0 18px rgba(243,195,63,.35);transform:scale(1.06)}
+  .afa-happy-error{padding:28px 20px;border:1px dashed rgba(211,166,49,.35);border-radius:20px;background:#101014}
+}
+/* Phone: preview first, then arrows + counter in one row beneath it */
+@media(max-width:700px){
+  .afa-happy-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto;row-gap:16px;column-gap:8px}
+  .afa-featured-poster{grid-column:1/-1;grid-row:1;justify-self:center;width:min(76vw,320px)}
+  .afa-happy-arrow.is-prev{grid-column:1;grid-row:2;justify-self:end}
+  .afa-happy-count{display:block;grid-column:2;grid-row:2;min-width:64px;text-align:center;font-size:15px;font-weight:600;color:#e9c04b}
+  .afa-happy-arrow.is-next{grid-column:3;grid-row:2;justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){.afa-orbit-poster,.afa-featured-poster,.afa-happy-thumb,.afa-happy-arrow{transition:none!important;animation:none!important;scroll-behavior:auto}}

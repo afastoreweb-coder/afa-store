@@ -21,6 +21,7 @@ export default function MacBookShowcase() {
           height={840}
           decoding="async"
           draggable={false}
+          onError={(e) => { e.currentTarget.style.display = 'none' }}
         />
 
         {/* Layer 2: the display. Absolute, clipped, rounded. Posters can never leave this box. */}

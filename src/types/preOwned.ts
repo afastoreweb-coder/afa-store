@@ -12,12 +12,24 @@
 export type ProductCondition = 'new' | 'pre_owned'
 
 /** The grade shown on the card badge. */
-export type PhysicalCondition = 'Like New' | 'Excellent' | 'Good'
+export type PhysicalCondition = 'Like New' | 'Excellent' | 'Good' | 'Used'
 
 export type Availability = 'in_stock' | 'reserved' | 'sold'
 
 /** Result of inspecting one component. It always comes from the store owner's inspection, never from a default. */
 export type CheckStatus = 'working' | 'issue' | 'not_tested'
+
+/**
+ * Reads a saved inspection status into one of the three known values. Accepts the stored values plus common spellings
+ * (case, spaces, "not working", "failed"). Anything unrecognised is 'not_tested', which the customer page hides, so a
+ * value we do not understand can never show a green tick.
+ */
+export function normalizeCheckStatus(value: unknown): CheckStatus {
+  const s = String(value ?? '').trim().toLowerCase().replace(/[\s_-]+/g, ' ')
+  if (s === 'working' || s === 'pass' || s === 'passed' || s === 'ok') return 'working'
+  if (s === 'issue' || s === 'issues' || s === 'not working' || s === 'fail' || s === 'failed' || s === 'faulty') return 'issue'
+  return 'not_tested'
+}
 
 /** The components every pre-owned phone is inspected for, in the order they are shown. The admin form should offer exactly these. */
 export const DEVICE_CHECK_FIELDS = [
@@ -94,6 +106,8 @@ export interface PreOwnedProduct {
   sim?: string
   description?: string
   images: PreOwnedImage[]
+  /** Optional walkthrough video (resolved public URL from the pre-owned-videos bucket). */
+  video_url?: string
   device_checks?: DeviceCheck[]
   condition_report?: ConditionReportItem[]
   specifications?: SpecItem[]

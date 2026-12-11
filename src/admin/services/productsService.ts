@@ -1,9 +1,13 @@
 import { requireSupabase } from '../../lib/supabase'
-import { SPEC_FIELDS } from '../lib/specFields'
+import { productGallery } from '../../lib/productImages'
+import { specificationLabel } from '../../lib/specLabels'
+import { SPEC_FIELDS, legacyRefFor } from '../lib/specFields'
 import type { SpecGroup } from '../lib/specFields'
 import { CATEGORY_DB, EMPTY_PRIVATE, PRODUCT_CATEGORIES } from '../types/products'
+import { deleteContent, releaseMedia } from './contentDeletion'
+import type { DeletionResult } from './contentDeletion'
 import type {
-  PrivateDetails, ProductCategory, ProductDraft, ProductStatus, ProductVariant, SpecValues, StoreProduct,
+  HighlightItem, PrivateDetails, ProductCategory, ProductDraft, ProductStatus, ProductVariant, SpecItem, StoreProduct,
 } from '../types/products'
 
 /**
@@ -59,15 +63,56 @@ function categoryFromDb(value: unknown): ProductCategory {
   return found ?? 'Accessories'
 }
 
-function specsFromRow(category: ProductCategory, row: Row | undefined): SpecValues {
-  const out: SpecValues = {}
-  if (!row) return out
-  for (const field of SPEC_FIELDS[category]) {
-    const group = row[field.group]
-    const value = group && typeof group === 'object' ? (group as Row)[field.key] : undefined
-    if (value != null && value !== '') out[field.key] = String(value)
+function parseJsonList(raw: unknown): unknown[] | undefined {
+  let data = raw
+  if (typeof data === 'string') {
+    try { data = JSON.parse(data) } catch { return undefined }
+  }
+  return Array.isArray(data) ? data : undefined
+}
+
+/**
+ * The product's specification rows. The admin-managed list (`product_specs.spec_items`) is used when it exists; older products
+ * start from whatever is already stored in the display / camera / performance JSON columns, so nothing is lost on first edit.
+ */
+function specsFromRow(row: Row | undefined): SpecItem[] {
+  if (!row) return []
+  const managed = parseJsonList(row.spec_items)
+  if (managed && managed.length) {
+    return managed.flatMap((item): SpecItem[] => {
+      if (!item || typeof item !== 'object') return []
+      const o = item as Row
+      const label = str(o.label).trim()
+      if (!label) return []
+      const ref = o.ref && typeof o.ref === 'object' && ['display', 'camera', 'performance'].includes(str(o.ref.group)) && str(o.ref.key)
+        ? { group: o.ref.group as SpecGroup, key: str(o.ref.key) } : undefined
+      return [{ label, value: str(o.value), visible: o.visible !== false, ref }]
+    })
+  }
+  const out: SpecItem[] = []
+  for (const group of ['display', 'camera', 'performance'] as const) {
+    const values = row[group]
+    if (!values || typeof values !== 'object' || Array.isArray(values)) continue
+    for (const [key, raw] of Object.entries(values as Row)) {
+      if (raw == null || raw === '') continue
+      const value = Array.isArray(raw) ? raw.join(', ') : String(raw).trim()
+      if (value) out.push({ label: specificationLabel(key), value, visible: true, ref: { group, key } })
+    }
   }
   return out
+}
+
+function highlightsFromRow(row: Row | undefined): HighlightItem[] {
+  const list = parseJsonList(row?.highlights)
+  if (!list) return []
+  return list.flatMap((item): HighlightItem[] => {
+    if (typeof item === 'string') return item.trim() ? [{ title: item.trim(), text: '', icon: '', visible: true }] : []
+    if (!item || typeof item !== 'object') return []
+    const o = item as Row
+    const title = str(o.title ?? o.label ?? o.name).trim()
+    if (!title) return []
+    return [{ title, text: str(o.text ?? o.description).trim(), icon: str(o.icon), visible: o.visible !== false }]
+  })
 }
 
 /* ---------- reads ---------- */
@@ -104,7 +149,8 @@ export async function getProducts(): Promise<StoreProduct[]> {
       row.status === 'published' || row.status === 'draft' || row.status === 'archived'
         ? row.status
         : row.is_published ? 'published' : 'draft'
-    const images: string[] = Array.isArray(row.images) ? row.images.filter((u: unknown) => typeof u === 'string') : []
+    // Same rule as the public site (lib/productImages): main_image_url first, then the gallery, resolved to public URLs.
+    const images = productGallery(row)
     return {
       id: str(row.id),
       slug: str(row.slug),
@@ -120,9 +166,10 @@ export async function getProducts(): Promise<StoreProduct[]> {
       status,
       is_visible: typeof row.is_visible === 'boolean' ? row.is_visible : Boolean(row.is_published),
       variants: variantsByProduct.get(str(row.id)) ?? [],
-      images: images.length ? images : row.main_image_url ? [str(row.main_image_url)] : [],
-      main_image_url: strOrNull(row.main_image_url),
-      specs: specsFromRow(category, specsByProduct.get(str(row.id))),
+      images,
+      main_image_url: images[0] ?? null,
+      specs: specsFromRow(specsByProduct.get(str(row.id))),
+      highlights: highlightsFromRow(specsByProduct.get(str(row.id))),
       created_at: strOrNull(row.created_at),
     }
   })
@@ -176,21 +223,41 @@ function variantRows(draft: ProductDraft, productId: string) {
   }))
 }
 
+/** Limit of highlights the public page can show beside the product. */
+export const MAX_HIGHLIGHTS = 4
+
 async function saveSpecs(productId: string, draft: ProductDraft) {
   const supabase = requireSupabase()
+  const items = draft.specs
+    .map((s) => ({ label: s.label.trim(), value: s.value.trim(), visible: s.visible, ref: s.ref }))
+    .filter((s) => s.label !== '' || s.value !== '')
+    .filter((s) => s.label !== '')
+
+  // Legacy JSON groups keep only what is public, so anything that still reads them never shows a hidden or empty spec.
   const groups: Record<SpecGroup, Row> = { display: {}, camera: {}, performance: {} }
-  for (const field of SPEC_FIELDS[draft.category]) {
-    const raw = (draft.specs[field.key] ?? '').trim()
-    if (!raw) continue
-    groups[field.group][field.key] = field.numeric && !Number.isNaN(Number(raw)) ? Number(raw) : raw
+  for (const item of items) {
+    if (!item.visible || !item.value) continue
+    const ref = item.ref ?? legacyRefFor(draft.category, item.label)
+    if (!ref) continue
+    const field = SPEC_FIELDS[draft.category].find((f) => f.group === ref.group && f.key === ref.key)
+    groups[ref.group][ref.key] = field?.numeric && !Number.isNaN(Number(item.value)) ? Number(item.value) : item.value
   }
-  const payload = { display: groups.display, camera: groups.camera, performance: groups.performance }
+  const highlights = draft.highlights
+    .map((h) => ({ title: h.title.trim(), text: h.text.trim(), icon: h.icon, visible: h.visible }))
+    .filter((h) => h.title !== '')
+
+  const payload = { display: groups.display, camera: groups.camera, performance: groups.performance, spec_items: items, highlights }
   const existing = await supabase.from('product_specs').select('product_id').eq('product_id', productId).maybeSingle()
   if (existing.error) fail(existing.error, 'Could not read specifications.')
   const result = existing.data
     ? await supabase.from('product_specs').update(payload).eq('product_id', productId)
     : await supabase.from('product_specs').insert({ product_id: productId, ...payload })
-  if (result.error) fail(result.error, 'Could not save specifications.')
+  if (result.error) {
+    if (/spec_items|highlights/i.test(result.error.message)) {
+      throw new Error('The database is missing the specification / highlight columns. Run the migration supabase/migrations/202612090001_product_specs_items_highlights.sql, then save again.')
+    }
+    fail(result.error, 'Could not save specifications.')
+  }
 }
 
 async function savePrivate(productId: string, p: PrivateDetails) {
@@ -230,13 +297,24 @@ async function saveVariants(productId: string, draft: ProductDraft, keepExisting
   }
 }
 
-async function resolveImages(draft: ProductDraft, folder: string): Promise<string[]> {
+/** Uploads new files and keeps existing URLs. `uploaded` lists only the files uploaded by THIS call, so a failed save can remove them again. */
+async function resolveImages(draft: ProductDraft, folder: string): Promise<{ urls: string[]; uploaded: string[] }> {
   const urls: string[] = []
-  for (let i = 0; i < draft.images.length; i++) {
-    const img = draft.images[i]
-    urls.push(img.file ? await uploadImage(img.file, folder, i) : img.url)
+  const uploaded: string[] = []
+  try {
+    for (let i = 0; i < draft.images.length; i++) {
+      const img = draft.images[i]
+      if (img.file) {
+        const url = await uploadImage(img.file, folder, i)
+        uploaded.push(url)
+        urls.push(url)
+      } else urls.push(img.url)
+    }
+  } catch (e) {
+    await releaseMedia(uploaded.map((value) => ({ value })))
+    throw e
   }
-  return urls
+  return { urls, uploaded }
 }
 
 function productRow(draft: ProductDraft, status: ProductStatus, images: string[]) {
@@ -264,9 +342,12 @@ function productRow(draft: ProductDraft, status: ProductStatus, images: string[]
 export async function createProduct(draft: ProductDraft, status: ProductStatus): Promise<string> {
   const supabase = requireSupabase()
   const slug = `${slugify(draft.name)}-${randomId()}`
-  const images = await resolveImages(draft, slug)
+  const { urls: images, uploaded } = await resolveImages(draft, slug)
   const { data, error } = await supabase.from('products').insert({ ...productRow(draft, status, images), slug }).select('id').single()
-  if (error) fail(error, 'Could not create the product.')
+  if (error) {
+    await releaseMedia(uploaded.map((value) => ({ value }))) // no product row points at the new files: remove them
+    fail(error, 'Could not create the product.')
+  }
   const id = str(data.id)
   try {
     await saveVariants(id, draft, false)
@@ -278,6 +359,7 @@ export async function createProduct(draft: ProductDraft, status: ProductStatus):
     await supabase.from('product_specs').delete().eq('product_id', id)
     await supabase.from('product_private_details').delete().eq('product_id', id)
     await supabase.from('products').delete().eq('id', id)
+    await releaseMedia(uploaded.map((value) => ({ value })))
     throw e
   }
   return id
@@ -285,12 +367,17 @@ export async function createProduct(draft: ProductDraft, status: ProductStatus):
 
 export async function updateProduct(existing: StoreProduct, draft: ProductDraft, status: ProductStatus): Promise<void> {
   const supabase = requireSupabase()
-  const images = await resolveImages(draft, existing.slug || existing.id)
+  const { urls: images, uploaded } = await resolveImages(draft, existing.slug || existing.id)
   const { error } = await supabase.from('products').update(productRow(draft, status, images)).eq('id', existing.id)
-  if (error) fail(error, 'Could not update the product.')
+  if (error) {
+    await releaseMedia(uploaded.map((value) => ({ value })))
+    fail(error, 'Could not update the product.')
+  }
   await saveVariants(existing.id, draft, true)
   await saveSpecs(existing.id, draft)
   await savePrivate(existing.id, draft.private)
+  // The record no longer points at the removed images: delete those files (the server keeps any file another record still uses).
+  await releaseMedia(existing.images.filter((u) => !images.includes(u)).map((value) => ({ value })))
 }
 
 /** Show or hide on the website. Never deletes anything. */
@@ -319,17 +406,19 @@ export async function updateStock(stock: Record<string, number>): Promise<void> 
 
 /** Replaces the image list (already uploaded URLs + new files) and updates the main image. */
 export async function saveImages(p: StoreProduct, draftImages: ProductDraft['images']): Promise<void> {
-  const images = await resolveImages({ images: draftImages } as ProductDraft, p.slug || p.id)
+  const { urls: images, uploaded } = await resolveImages({ images: draftImages } as ProductDraft, p.slug || p.id)
   const { error } = await requireSupabase().from('products').update({ images, main_image_url: images[0] ?? null }).eq('id', p.id)
-  if (error) fail(error, 'Could not save images.')
+  if (error) {
+    await releaseMedia(uploaded.map((value) => ({ value })))
+    fail(error, 'Could not save images.')
+  }
+  await releaseMedia(p.images.filter((u) => !images.includes(u)).map((value) => ({ value })))
 }
 
-export async function deleteProduct(id: string): Promise<void> {
-  const supabase = requireSupabase()
-  for (const table of ['product_variants', 'product_specs', 'product_private_details', 'product_colors']) {
-    const { error } = await supabase.from(table).delete().eq('product_id', id)
-    if (error) fail(error, `Could not delete the product's ${table} records.`)
-  }
-  const { error } = await supabase.from('products').delete().eq('id', id)
-  if (error) fail(error, 'Could not delete the product.')
+/**
+ * Permanent delete through the secure Edge Function: ONE database transaction removes the product, its variants, colours,
+ * specifications/highlights and private details; its uploaded images are then removed from Storage unless another record still uses them.
+ */
+export async function deleteProduct(id: string): Promise<DeletionResult> {
+  return deleteContent('product', id)
 }

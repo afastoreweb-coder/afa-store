@@ -1,6 +1,8 @@
 import { requireSupabase } from '../../lib/supabase'
 import { LAPTOP_BUCKET, LAPTOP_COLUMNS, LAPTOP_FOLDER, LAPTOP_TABLE, MAX_LAPTOP_POSTERS, posterStoragePath, withLaptopUrl } from '../../data/laptopPosters'
 import type { LaptopPoster, LaptopPosterRow } from '../../data/laptopPosters'
+import { deleteContent, releaseMedia } from './contentDeletion'
+import type { DeletionResult } from './contentDeletion'
 
 /**
  * Admin data access for Laptop Display Management. Authorisation is enforced by Row Level Security and Storage policies
@@ -127,15 +129,13 @@ export async function replaceLaptopPosterImage(id: string, oldPath: string, file
   let saved: LaptopPoster
   try { saved = await updateRow(id, { image_path: path }) }
   catch (e) { await removeFile(path); throw new Error((e instanceof Error ? e.message : 'Could not save the new image.') + ' The existing image was kept.') }
-  if (oldPath && oldPath !== path) await removeFile(oldPath)
+  if (oldPath && oldPath !== path) await releaseMedia([{ value: oldPath, bucket: LAPTOP_BUCKET }])
   return saved
 }
 
-/** Delete the record first (it disappears from the public display), then remove the file (best effort). */
-export async function deleteLaptopPoster(id: string, path: string): Promise<void> {
-  const { data, error } = await requireSupabase().from(LAPTOP_TABLE).delete().eq('id', id).select('id')
-  if (error || !data || data.length !== 1) throw new Error(error?.message || `The poster could not be deleted. ${NO_PERMISSION}`)
-  await removeFile(path)
+/** Permanent delete through the secure Edge Function: the banner row and its image file (unless another record still uses it). */
+export async function deleteLaptopPoster(id: string): Promise<DeletionResult> {
+  return deleteContent('banner', id)
 }
 
 /** Persist a new order: ids[0] becomes display_order 1, and so on. */

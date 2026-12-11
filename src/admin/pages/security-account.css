@@ -14,3 +14,26 @@
 @media(max-width:1150px){.sa-grid{grid-template-columns:1fr}.sa-column{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sa-card{height:100%}.sa-column .sa-card:last-child{grid-column:1/-1}}
 @media(max-width:720px){.sa-page-title h2{font-size:22px}.sa-column{grid-template-columns:1fr}.sa-column .sa-card:last-child{grid-column:auto}.sa-card-head{padding:10px}.sa-card-body{padding:4px 10px 11px}.sa-profile{grid-template-columns:1fr;gap:13px}.sa-profile-details{border-left:0;border-top:1px solid #333;padding:12px 0 0;min-height:0}.sa-password-grid{grid-template-columns:1fr}.sa-rules{grid-template-columns:1fr 1fr}.sa-rules>strong{grid-column:1/-1}.sa-2fa-actions{justify-content:flex-start}.sa-2fa-actions .sa-status{flex-basis:100%;margin:0}.sa-card-head{flex-wrap:wrap}.sa-status-pill{margin-left:auto}.sa-log-row time{font-size:9px}.sa-access-current{flex-wrap:wrap}.sa-access-current .sa-status{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.sa-spin,.sa-switch i{animation:none;transition:none}}
+
+/* Admin account management */
+.sa-admin-invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.sa-admin-invite .sa-field{min-width:0}
+.sa-admin-note{margin:9px 0 10px}
+.sa-admin-message{display:flex;align-items:flex-start;gap:7px;padding:9px 10px;border-radius:9px;font-size:11px;line-height:1.45;margin:10px 0}
+.sa-admin-message.ok{color:#9fe0b9;background:rgba(53,199,121,.09);border:1px solid rgba(53,199,121,.25)}
+.sa-admin-message.error{color:#ffaaaa;background:rgba(230,70,70,.08);border:1px solid rgba(230,70,70,.25)}
+.sa-admin-list{display:grid;gap:8px;margin-top:10px}
+.sa-admin-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #353535;border-radius:10px;min-width:0}
+.sa-admin-row .sa-user-avatar{flex:none}
+.sa-admin-row .sa-user-copy{min-width:0;flex:1;display:grid;gap:3px}
+.sa-admin-row .sa-user-copy small{font-size:10px;color:#aaa;overflow-wrap:anywhere}
+.sa-admin-state{font-size:10px;font-weight:700;border-radius:20px;padding:4px 8px;white-space:nowrap}
+.sa-admin-state.active{color:#8ce0ad;background:rgba(53,199,121,.1)}
+.sa-admin-state.inactive{color:#ffb0a8;background:rgba(230,70,70,.1)}
+@media(max-width:720px){.sa-admin-invite{grid-template-columns:1fr}.sa-admin-row{flex-wrap:wrap}.sa-admin-row .sa-btn{margin-left:auto}}
+
+
+/* Admin dashboard PIN management */
+.sa-pin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.sa-pin-grid input { letter-spacing: .28em; }
+@media (max-width: 760px) { .sa-pin-grid { grid-template-columns: 1fr; } }

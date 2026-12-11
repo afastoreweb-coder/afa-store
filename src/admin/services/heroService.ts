@@ -1,6 +1,7 @@
 import { requireSupabase } from '../../lib/supabase'
 import { fetchHeroPhones, HERO_BUCKET, HERO_SLOT_POSITION, heroStoragePath, invalidateHeroPhones, toHeroRecord } from '../../data/heroPhoneImages'
-import type { HeroPhoneRecord, HeroPositionKey } from '../../data/heroPhoneImages'
+import type { HeroPhoneRecord } from '../../data/heroPhoneImages'
+import { releaseMedia } from './contentDeletion'
 
 /**
  * Admin data access for Hero Section Management. Only ever UPDATES `image_url` of the five existing rows of `homepage_hero_slots` (the table the public homepage reads).
@@ -105,7 +106,7 @@ export async function replaceHeroPhone(
   }
 
   const oldPath = heroStoragePath(record.raw_image)
-  if (oldPath && oldPath !== newPath) await supabase.storage.from(HERO_BUCKET).remove([oldPath]).catch(() => undefined)
+  if (oldPath && oldPath !== newPath) await releaseMedia([{ value: oldPath, bucket: HERO_BUCKET }])
   invalidateHeroPhones()
   const saved = toHeroRecord(data[0] as { id: string; position: number; image_url: string | null })
   if (!saved) throw new Error('Saved, but the updated record could not be reloaded. Refresh the page.')

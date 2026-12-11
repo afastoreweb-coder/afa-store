@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, LayoutGrid, List, Search } from 'lucide-react'
 import PreOwnedCard from '../components/PreOwnedCard'
 import WhatsAppLogo from '../components/WhatsAppLogo'
-import { loadPreOwnedProducts } from '../data/preOwned/preOwnedRepository'
+import { usePreOwnedProducts } from '../data/preOwned/preOwnedRepository'
 import { usePreOwnedWishlist } from '../lib/usePreOwnedWishlist'
 import { PRE_OWNED_PATH } from '../data/routes'
 import {
@@ -17,7 +17,7 @@ import {
 import type { PhysicalCondition } from '../types/preOwned'
 import './PreOwned.css'
 
-const GRADES: PhysicalCondition[] = ['Like New', 'Excellent', 'Good']
+const GRADES: PhysicalCondition[] = ['Like New', 'Excellent', 'Good', 'Used']
 
 function Filter({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: ReactNode }) {
   return (
@@ -35,7 +35,7 @@ function Filter({ label, value, onChange, children }: { label: string; value: st
 
 /** /pre-owned-iphones: heading, working search and filters (laid out like the iPhones page), and the card grid. Stock comes from the pre-owned repository only. */
 export default function PreOwnedCatalogue() {
-  const all = useMemo(() => loadPreOwnedProducts(), [])
+  const { products: all, loading } = usePreOwnedProducts()
   const { isSaved, toggleSave } = usePreOwnedWishlist(PRE_OWNED_PATH)
   const [f, setF] = useState<PreOwnedFilters>(NO_FILTERS)
   const [view, setView] = useState<'grid' | 'list'>('grid')
@@ -147,7 +147,9 @@ export default function PreOwnedCatalogue() {
         </div>
       ) : (
         <div className="po-empty">
-          {all.length === 0 ? (
+          {all.length === 0 && loading ? (
+            <p role="status">Loading pre-owned iPhones…</p>
+          ) : all.length === 0 ? (
             <>
               <p>
                 <strong>New pre-owned iPhones are on the way.</strong>

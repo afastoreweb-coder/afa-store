@@ -1,0 +1,59 @@
+/* Horizontal colour-change slide for product pictures (see SlideImage.tsx). Duration must match DURATION there. */
+.slide-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden; /* the sliding pictures never leave the picture window */
+}
+.slide-img {
+  will-change: transform, opacity;
+}
+.slide-stage .slide-img.is-in {
+  animation: slide-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.slide-stage .slide-img.is-out {
+  position: absolute;
+  pointer-events: none;
+  animation: slide-out 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--slide-dir, 1) * 60%), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes slide-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(calc(var(--slide-dir, 1) * -60%), 0, 0);
+  }
+}
+
+/* Product detail page: the stage fills the gallery's grid cell; the gallery panel itself clips the slide. */
+.pd-gallery .slide-stage {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pd-gallery .slide-stage .slide-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-stage .slide-img.is-in,
+  .slide-stage .slide-img.is-out {
+    animation: none;
+  }
+}

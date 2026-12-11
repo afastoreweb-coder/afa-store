@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Camera, ChevronDown, Cpu, Heart, LayoutGrid, List, Search, Smartphone } from 'lucide-react'
+import { ChevronDown, Heart, LayoutGrid, List, Search } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useCatalogue } from '../data/CatalogueContext'
 import {
@@ -16,6 +16,7 @@ import {
 import { filterAndSort, hasPrice, type SortKey } from '../lib/catalogueFilter'
 import { rememberWishlistIntent, useWishlist } from '../lib/wishlist'
 import { buildWhatsAppUrl, whatsappNumber } from '../lib/whatsapp'
+import SlideImage from '../components/SlideImage'
 import './IPhones.css'
 
 type ViewMode = 'grid' | 'list'
@@ -91,20 +92,18 @@ const active = colourFilter
   return (
     <article className="ip-card" aria-label={model.name}>
       <div className="ip-media">
-        {active ? (
-          <img
-            key={active.file}
-            className="ip-img"
-            src={productImageUrl(active.file)}
-            alt={`${model.name} in ${active.name}`}
-            loading={eager ? 'eager' : 'lazy'}
-            decoding="async"
-            draggable={false}
-            onError={() => setBroken((b) => (b.includes(active.file) ? b : [...b, active.file]))}
-          />
-        ) : (
-          <span className="ip-img-missing">Image unavailable</span>
-        )}
+        <SlideImage
+          className="ip-img"
+          src={active?.file ? productImageUrl(active.file) : null}
+          alt={`${model.name} in ${active?.name}`}
+          index={Math.max(0, active ? colours.indexOf(active) : 0)}
+          loading={eager ? 'eager' : 'lazy'}
+          onBroken={(src) => {
+            const bad = colours.find((c) => productImageUrl(c.file) === src)
+            if (bad) setBroken((b) => (b.includes(bad.file) ? b : [...b, bad.file]))
+          }}
+          fallback={<span className="ip-img-missing">Image unavailable</span>}
+        />
 
         <button
           type="button"
@@ -167,21 +166,6 @@ const active = colourFilter
             ))}
           </div>
         )}
-
-        <ul className="ip-specs" aria-label={`${model.name} key specifications`}>
-          <li>
-            <Smartphone size={16} aria-hidden="true" />
-            {model.display}
-          </li>
-          <li>
-            <Cpu size={16} aria-hidden="true" />
-            {model.chip}
-          </li>
-          <li>
-            <Camera size={16} aria-hidden="true" />
-            {model.camera}
-          </li>
-        </ul>
       </div>
     </article>
   )

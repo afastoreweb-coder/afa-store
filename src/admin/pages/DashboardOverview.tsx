@@ -4,6 +4,7 @@ import type { DashboardOverviewData } from '../types/dashboard'
 import { getDashboardOverview } from '../services/dashboardService'
 import { formatLkr } from '../format'
 import AdminLayout from '../components/AdminLayout'
+import AdminGate from '../components/AdminGate'
 import SummaryCard from '../components/SummaryCard'
 import SalesProfitChart from '../components/SalesProfitChart'
 import StockStatusCard from '../components/StockStatusCard'
@@ -28,9 +29,20 @@ export default function DashboardOverview() {
   const pctInStock = s && s.totalProducts && s.inStock !== null ? Math.round((s.inStock / s.totalProducts) * 100) : null
 
   return (
-    <AdminLayout>
+    <AdminGate>
+      <AdminLayout>
       {!data || !s ? (
-        <p className="adm-loading" role="status">Loading overview…</p>
+        <div role="status" aria-label="Loading overview">
+          <div className="adm-stats adm-sk-stats">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="adm-card adm-sk-card"><span className="adm-sk" /><div className="adm-sk-lines"><span className="adm-sk" style={{ height: 14, width: '60%' }} /><span className="adm-sk" style={{ height: 26, width: '80%' }} /><span className="adm-sk" style={{ height: 12, width: '45%' }} /></div></div>
+            ))}
+          </div>
+          <div className="adm-row adm-row-a adm-sk-row" style={{ marginTop: 20 }}>
+            <div className="adm-card adm-sk-wide"><span className="adm-sk" style={{ height: '100%', minHeight: 300, borderRadius: 18 }} /></div>
+            <div className="adm-card adm-sk-wide"><span className="adm-sk" style={{ height: '100%', minHeight: 300, borderRadius: 18 }} /></div>
+          </div>
+        </div>
       ) : (
         <>
           <div className="adm-stats">
@@ -55,6 +67,7 @@ export default function DashboardOverview() {
           </div>
         </>
       )}
-    </AdminLayout>
+      </AdminLayout>
+    </AdminGate>
   )
 }

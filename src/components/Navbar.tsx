@@ -12,6 +12,14 @@ const isCurrent = (pathname: string, to: string) =>
 export default function Navbar() {
   const [open, setOpen] = useState(false) // mobile slide-out menu
   const [menu, setMenu] = useState<string | null>(null) // desktop dropdown
+  const [section, setSection] = useState<string | null>(null) // mobile accordion group
+  const [scrolled, setScrolled] = useState(false) // navbar pill deepens after scrolling
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
   const { user, signOut } = useAuth()
   const { pathname } = useLocation()
   const navRef = useRef<HTMLElement>(null)
@@ -23,6 +31,8 @@ export default function Navbar() {
   useEffect(() => {
     setOpen(false)
     setMenu(null)
+    // The group that holds the current page starts expanded the next time the menu opens.
+    setSection(dropdownMenus.find((g) => g.items.some((i) => isCurrent(pathname, i.to)))?.label ?? null)
   }, [pathname])
 
   useEffect(() => {
@@ -55,7 +65,7 @@ export default function Navbar() {
   }, [open])
 
   return (
-    <header className={`navbar${cinematic ? ' navbar--cinematic' : ''}`}>
+    <header className={`navbar${cinematic ? ' navbar--cinematic' : ''}${scrolled ? ' is-scrolled' : ''}`}>
       <Logo />
 
       <nav ref={navRef} aria-label="Primary" className="nav-links">
@@ -151,22 +161,46 @@ export default function Navbar() {
               key={item.to}
               to={item.to}
               className={isCurrent(pathname, item.to) ? 'active' : undefined}
+              aria-current={isCurrent(pathname, item.to) ? 'page' : undefined}
               tabIndex={open ? 0 : -1}
             >
               {item.label}
             </Link>
           ))}
         </div>
-        {dropdownMenus.map((group) => (
-          <div key={group.label} className="mobile-group">
-            <p className="mobile-group-title">{group.label}</p>
-            {group.items.map((item) => (
-              <Link key={item.to} to={item.to} tabIndex={open ? 0 : -1}>
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        ))}
+        {dropdownMenus.map((group) => {
+          const expanded = section === group.label
+          const groupActive = group.items.some((i) => isCurrent(pathname, i.to))
+          const panelId = `mobile-sub-${group.label.replace(/\s+/g, '-').toLowerCase()}`
+          return (
+            <div key={group.label} className={`mobile-group mobile-accordion${expanded ? ' is-open' : ''}`}>
+              <button
+                type="button"
+                className={`mobile-accordion-toggle${groupActive ? ' active' : ''}`}
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                tabIndex={open ? 0 : -1}
+                onClick={() => setSection(expanded ? null : group.label)}
+              >
+                {group.label}
+                <ChevronDown size={18} aria-hidden="true" />
+              </button>
+              <div id={panelId} className="mobile-accordion-panel" hidden={!expanded}>
+                {group.items.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={isCurrent(pathname, item.to) ? 'active' : undefined}
+                    aria-current={isCurrent(pathname, item.to) ? 'page' : undefined}
+                    tabIndex={open && expanded ? 0 : -1}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )
+        })}
         <div className="mobile-group">
           <Link to="/wishlist" tabIndex={open ? 0 : -1}>
             Wishlist

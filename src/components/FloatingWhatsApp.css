@@ -1,0 +1,40 @@
+/* Floating WhatsApp button: fixed bottom-right, ~54px on desktop, ~24px from the edges. */
+.fwa {
+  position: fixed;
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 40; /* above page content, below the nav drawer overlays, modals and the intro */
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #25d366;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(37, 211, 102, 0.35), 0 0 16px rgba(37, 211, 102, 0.25);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+/* The shared logo is brand green; here it sits on the green button, so it is drawn white. */
+.fwa svg { width: 30px; height: 30px; fill: #fff; }
+.fwa:hover { transform: scale(1.08); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(37, 211, 102, 0.5), 0 0 20px rgba(37, 211, 102, 0.35); }
+.fwa:active { transform: scale(0.97); }
+.fwa:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .fwa {
+    width: 48px;
+    height: 48px;
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .fwa svg { width: 27px; height: 27px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fwa { transition: none; }
+  .fwa:hover { transform: none; }
+}

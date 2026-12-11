@@ -23,11 +23,19 @@ export interface AdminPhone {
   previous_price_lkr: number | null
   battery_health: number | null
   physical_condition: string
+  warranty: string | null
+  sim: string | null
+  description: string | null
+  release_year: number | null
   availability: PhoneAvailability
   status: PhoneStatus
   /** null when the database has no stock value for this phone. */
   stock_quantity: number | null
   images: PhoneImage[]
+  /** Resolved public URL used by the admin video preview. */
+  video_url: string | null
+  /** Bucket-relative path persisted in pre_owned_products.video_path. */
+  video_path: string | null
   created_at: string | null
 }
 
@@ -50,3 +58,34 @@ export const BATTERY_RANGES = [
   { id: '70', label: '70% – 79%', test: (n: number) => n >= 70 && n < 80 },
   { id: 'low', label: 'Below 70%', test: (n: number) => n < 70 },
 ] as const
+
+/**
+ * Everything the Add / Edit Pre-Owned Phone form collects (basic info, four condition fields, one description, inventory, media and the private IMEI). Numeric fields stay as the text the owner typed so the service can
+ * validate and parse them in one place. `images` are drafts (new files); the first one is the main image.
+ */
+export interface NewPhoneInput {
+  name: string
+  storage: string
+  color: string
+  price_lkr: string
+  previous_price_lkr: string
+  battery_health: string
+  physical_condition: string
+  warranty: string
+  sim: string
+  description: string
+  release_year: string
+  /** Private: saved in pre_owned_private_details, never in the public table. */
+  imei: string
+  stock_quantity: string
+  availability: PhoneAvailability
+  status: PhoneStatus
+  images: { key: string; src: string; file?: File; label?: string }[]
+  /** Optional video chosen in the form; uploaded when the phone is created. */
+  video: { src: string; file: File } | null
+}
+
+export type NewPhoneField =
+  | 'name' | 'storage' | 'color' | 'price_lkr' | 'previous_price_lkr' | 'battery_health' | 'physical_condition'
+  | 'release_year' | 'imei' | 'stock_quantity' | 'images' | 'video'
+export type NewPhoneErrors = Partial<Record<NewPhoneField, string>>

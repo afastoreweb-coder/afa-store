@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Plus, Star, Trash2, Upload, X } from 'lucide-react'
-import { SPEC_FIELDS } from '../../lib/specFields'
+import { ArrowLeft, ArrowRight, Check, Eye, Plus, Star, Trash2, Upload, X } from 'lucide-react'
+import SafeImage from '../SafeImage'
+import HighlightsEditor from './HighlightsEditor'
+import ProductPreview from './ProductPreview'
+import SpecificationsEditor from './SpecificationsEditor'
 import { createProduct, getPrivateDetails, updateProduct } from '../../services/productsService'
 import { emptyDraft, emptyVariant, newKey, PRODUCT_CATEGORIES } from '../../types/products'
 import type { ImageDraft, ProductCategory, ProductDraft, ProductStatus, StoreProduct, VariantDraft } from '../../types/products'
@@ -32,7 +35,9 @@ function draftFromProduct(p: StoreProduct): ProductDraft {
     variants: variants.length ? variants : [emptyVariant()],
     images: p.images.map((url): ImageDraft => ({ key: newKey(), url })),
     short_description: p.short_description ?? '', full_description: p.full_description ?? '',
-    specs: { ...p.specs }, status: p.status, is_visible: p.is_visible,
+    specs: p.specs.map((x) => ({ ...x, key: newKey() })),
+    highlights: p.highlights.map((h) => ({ ...h, key: newKey() })),
+    status: p.status, is_visible: p.is_visible,
   }
 }
 
@@ -42,6 +47,7 @@ export default function ProductFormModal({ product, focusImages, defaultCategory
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [privateLoading, setPrivateLoading] = useState(editing)
+  const [showPreview, setShowPreview] = useState(false)
   const imagesRef = useRef<HTMLHeadingElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const draftRef = useRef(draft)
@@ -126,7 +132,6 @@ export default function ProductFormModal({ product, focusImages, defaultCategory
     }
   }
 
-  const specFields = SPEC_FIELDS[draft.category]
   const title = editing ? 'Edit Product' : 'Add New Product'
 
   return (
@@ -182,7 +187,7 @@ export default function ProductFormModal({ product, focusImages, defaultCategory
           <div className="adm-images">
             {draft.images.map((img, i) => (
               <figure key={img.key} className={`adm-image-tile${i === 0 ? ' main' : ''}`}>
-                <img src={img.url} alt="" />
+                <SafeImage src={img.url} fallback={<span className="adm-detail-noimg" aria-hidden="true" />} />
                 {i === 0 && <figcaption>Main</figcaption>}
                 <div className="adm-image-tools">
                   <button type="button" aria-label="Set as main image" title="Set as main" disabled={i === 0} onClick={() => moveImage(i, 0)}><Star size={15} /></button>
@@ -198,18 +203,22 @@ export default function ProductFormModal({ product, focusImages, defaultCategory
           <p className="adm-form-hint">The first image is the main product image. Use the star to choose a different one and the arrows to reorder.</p>
 
           <h3>Descriptions</h3>
-          <label>Short description (customer-facing)<input value={draft.short_description} onChange={(e) => set('short_description', e.target.value)} /></label>
-          <label>Full description (customer-facing)<textarea rows={3} value={draft.full_description} onChange={(e) => set('full_description', e.target.value)} /></label>
+          <label>Short description (shown on product cards)<input value={draft.short_description} onChange={(e) => set('short_description', e.target.value)} placeholder="One line, e.g. Titanium design. A18 Pro chip." /></label>
+          <label>Product description (shown on the product page)
+            <textarea rows={6} value={draft.full_description} onChange={(e) => set('full_description', e.target.value)} placeholder="Describe the product. Short or long text is fine; line breaks are kept." />
+            <span className="adm-form-hint adm-count">{draft.full_description.trim().length} characters</span>
+          </label>
           <label>Private admin description<textarea rows={2} value={draft.private.admin_description} onChange={(e) => setPrivate('admin_description', e.target.value)} disabled={privateLoading} /></label>
 
           <h3>{draft.category} specifications</h3>
-          <div className="adm-form-grid">
-            {specFields.map((f) => (
-              <label key={f.key}>{f.label}
-                <input value={draft.specs[f.key] ?? ''} inputMode={f.numeric ? 'decimal' : undefined} placeholder={f.placeholder} onChange={(e) => set('specs', { ...draft.specs, [f.key]: e.target.value })} />
-              </label>
-            ))}
-          </div>
+          <SpecificationsEditor category={draft.category} items={draft.specs} onChange={(items) => set('specs', items)} />
+
+          <h3>Product highlights</h3>
+          <HighlightsEditor items={draft.highlights} onChange={(items) => set('highlights', items)} />
+
+          <h3>Public page preview</h3>
+          <button type="button" className="adm-link-btn" aria-expanded={showPreview} onClick={() => setShowPreview((v) => !v)}><Eye size={16} /> {showPreview ? 'Hide preview' : 'Show preview'}</button>
+          {showPreview && <ProductPreview draft={draft} />}
 
           <h3>Website display</h3>
           <div className="adm-form-grid">

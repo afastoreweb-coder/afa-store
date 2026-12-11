@@ -44,6 +44,8 @@ export interface IPhoneModel {
   /** url part of the detail page when the model has no dedicated page yet */
   slug: string
   name: string
+  modelNumber?: string
+  description?: string
   year: number
   type: ModelType
   /** confirmed starting price in LKR; null = not confirmed yet, shown as "Price on enquiry" */
@@ -54,6 +56,12 @@ export interface IPhoneModel {
   chip: string
   camera: string
   colours: IPhoneColour[]
+  /** every product image, main image first (products.main_image_url + images); fallback when a colour image fails */
+  images?: string[]
+  /** every specification published for the model (Supabase `product_specs` + variant storage); detail page only */
+  specItems?: { label: string; value: string }[]
+  /** admin-configured highlights, when the shop has entered any; detail page only */
+  highlights?: { title: string; text?: string; icon?: string }[]
   /** colour shown when the catalogue first loads */
   defaultColour: string
   /** the model's own page */

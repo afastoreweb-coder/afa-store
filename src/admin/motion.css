@@ -1,0 +1,94 @@
+/* AFA STORE admin motion. Everything is scoped under .adm-root, so the customer site is unaffected.
+   Uses animation-fill-mode: backwards (never forwards), so finished animations never block hover transforms. */
+.adm-root { --am-ease: cubic-bezier(0.22, 0.8, 0.2, 1); }
+
+/* ---- Entrance: content rises in, cards stagger ---- */
+@keyframes am-rise { from { opacity: 0; transform: translateY(18px) scale(0.985); } }
+@keyframes am-fade { from { opacity: 0; } }
+.adm-root .adm-content > * { animation: am-rise 0.55s var(--am-ease) backwards; }
+.adm-root .adm-stats > *, .adm-root .adm-row > * { animation: am-rise 0.7s var(--am-ease) backwards; }
+.adm-root .adm-stats > :nth-child(1) { animation-delay: 0.04s; }
+.adm-root .adm-stats > :nth-child(2) { animation-delay: 0.12s; }
+.adm-root .adm-stats > :nth-child(3) { animation-delay: 0.2s; }
+.adm-root .adm-stats > :nth-child(4) { animation-delay: 0.28s; }
+.adm-root .adm-row-a > :nth-child(1), .adm-root .adm-row-b > :nth-child(1) { animation-delay: 0.36s; }
+.adm-root .adm-row-a > :nth-child(2), .adm-root .adm-row-b > :nth-child(2) { animation-delay: 0.44s; }
+.adm-root .adm-stats, .adm-root .adm-row { animation: none; }
+
+/* ---- Cards: lift, gold edge, cursor spotlight (--mx/--my are set by AdminLayout) ---- */
+.adm-root .adm-card { transition: transform 0.35s var(--am-ease), border-color 0.35s, box-shadow 0.35s; }
+.adm-root .adm-stat, .adm-root .adm-chart-card, .adm-root .adm-stock-card { position: relative; }
+.adm-root .adm-stat::before, .adm-root .adm-chart-card::before, .adm-root .adm-stock-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(213, 174, 66, 0.12), transparent 60%);
+}
+.adm-root .adm-stat:hover::before, .adm-root .adm-chart-card:hover::before, .adm-root .adm-stock-card:hover::before { opacity: 1; }
+.adm-root .adm-stat:hover { transform: translateY(-4px); border-color: rgba(213, 174, 66, 0.5); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(213, 174, 66, 0.15); }
+.adm-root .adm-stat-icon { transition: transform 0.4s var(--am-ease); }
+.adm-root .adm-stat:hover .adm-stat-icon { transform: scale(1.08) rotate(-4deg); }
+
+/* ---- Sidebar: items nudge, gold indicator slides between pages ---- */
+.adm-root .adm-nav { position: relative; }
+.adm-root .adm-nav-item, .adm-root .adm-subnav-item { transition: background 0.2s, color 0.2s, transform 0.25s var(--am-ease); }
+.adm-root .adm-nav-item:hover, .adm-root .adm-subnav-item:hover { transform: translateX(4px); }
+.adm-root .adm-nav-pill {
+  position: absolute; left: -6px; top: 0; width: 4px; height: 0; border-radius: 4px; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, #f0d477, #d5ae42); box-shadow: 0 0 14px rgba(213, 174, 66, 0.7);
+  transition: transform 0.45s var(--am-ease), height 0.45s var(--am-ease), opacity 0.2s;
+}
+.adm-root .adm-nav-pill.is-on { opacity: 1; }
+.adm-root .adm-nav-item.is-active svg { animation: am-pop 0.5s var(--am-ease); }
+@keyframes am-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* ---- Charts ---- */
+.adm-root .adm-draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: am-draw 1.5s var(--am-ease) 0.45s backwards; }
+@keyframes am-draw { from { stroke-dashoffset: 1; } }
+.adm-root .adm-area { animation: am-fade 0.9s ease 1.1s backwards; }
+.adm-root .adm-dot-end { transform-box: fill-box; transform-origin: center; animation: am-pop 0.6s var(--am-ease) 1.7s backwards; }
+.adm-root .adm-seg { animation: am-seg 1.1s var(--am-ease) 0.4s backwards; }
+@keyframes am-seg { from { stroke-dasharray: 0 400; } }
+.adm-root .adm-toggle button { transition: background 0.25s, color 0.25s, transform 0.2s; }
+.adm-root .adm-toggle button:active { transform: scale(0.94); }
+
+/* ---- Tables and lists: rows stagger in, gold edge on hover ---- */
+.adm-root .adm-table tbody tr { animation: am-fade 0.5s ease backwards; transition: background 0.2s; }
+.adm-root .adm-table tbody tr:nth-child(1) { animation-delay: 0.5s; } .adm-root .adm-table tbody tr:nth-child(2) { animation-delay: 0.57s; }
+.adm-root .adm-table tbody tr:nth-child(3) { animation-delay: 0.64s; } .adm-root .adm-table tbody tr:nth-child(4) { animation-delay: 0.71s; }
+.adm-root .adm-table tbody tr:nth-child(n+5) { animation-delay: 0.78s; }
+.adm-root .adm-table tbody tr:hover { background: rgba(213, 174, 66, 0.06); }
+.adm-root .adm-table tbody tr td:first-child { transition: box-shadow 0.25s; }
+.adm-root .adm-table tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #d5ae42; }
+
+/* ---- Buttons, dialogs, notices ---- */
+.adm-root .adm-add-product { transition: transform 0.2s var(--am-ease), box-shadow 0.25s, filter 0.2s; }
+.adm-root .adm-add-product:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(213, 174, 66, 0.28); filter: brightness(1.05); }
+.adm-root .adm-add-product:active:not(:disabled) { transform: scale(0.97); }
+.adm-root .adm-modal-backdrop { animation: am-fade 0.25s ease; }
+.adm-root .adm-dialog, .adm-root .adm-product-modal { animation: am-modal 0.4s var(--am-ease); }
+@keyframes am-modal { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
+.adm-root .adm-product-ok, .adm-root .adm-product-error { animation: am-slide 0.4s var(--am-ease); }
+@keyframes am-slide { from { opacity: 0; transform: translateY(-10px); } }
+
+/* ---- Loading skeleton (dashboard) ---- */
+.adm-root .adm-sk { display: block; border-radius: 10px; background: linear-gradient(90deg, #1b1e21 25%, #292d32 50%, #1b1e21 75%); background-size: 200% 100%; animation: am-shimmer 1.3s ease-in-out infinite; }
+@keyframes am-shimmer { to { background-position: -200% 0; } }
+.adm-root .adm-sk-card { min-height: 150px; padding: 24px 20px; display: flex; gap: 16px; align-items: center; }
+.adm-root .adm-sk-card .adm-sk:first-child { width: 66px; height: 66px; border-radius: 16px; flex: none; }
+.adm-root .adm-sk-lines { flex: 1; display: grid; gap: 12px; }
+.adm-root .adm-sk-wide { min-height: 300px; }
+.adm-root .adm-sk-stats > *, .adm-root .adm-sk-row > * { animation: none; }
+
+/* ---- Product editor: rows slide in, preview fades in (short, no glow) ---- */
+@keyframes am-row { from { opacity: 0; transform: translateY(-6px); } }
+.adm-root .adm-spec-row, .adm-root .adm-hl-row { animation: am-row 0.28s var(--am-ease) backwards; transition: opacity 0.2s, border-color 0.2s; }
+.adm-root .adm-hl-row:hover, .adm-root .adm-spec-row:hover input { border-color: rgba(213, 174, 66, 0.35); }
+.adm-root .adm-vis-btn, .adm-root .adm-row-tools button, .adm-root .adm-suggest button { transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s; }
+.adm-root .adm-vis-btn:active, .adm-root .adm-row-tools button:active:not(:disabled) { transform: scale(0.94); }
+.adm-root .adm-suggest button:hover { background: rgba(213, 174, 66, 0.1); }
+.adm-root .adm-preview { animation: am-rise 0.35s var(--am-ease) backwards; }
+.adm-root .adm-preview > * { animation: am-fade 0.3s ease backwards; }
+
+/* ---- Respect the visitor's reduced-motion setting ---- */
+@media (prefers-reduced-motion: reduce) {
+  .adm-root *, .adm-root *::before { animation-duration: 0.001s !important; animation-delay: 0s !important; transition-duration: 0.001s !important; }
+}

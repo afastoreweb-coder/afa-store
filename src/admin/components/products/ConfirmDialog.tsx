@@ -31,7 +31,7 @@ export function Dialog({ title, children, onClose, footer, wide }: { title: stri
 
 export default function ConfirmDialog({ title, children, confirmLabel, danger, busy, onConfirm, onCancel }: Props) {
   return (
-    <Dialog title={title} onClose={onCancel} footer={
+    <Dialog title={title} onClose={busy ? () => undefined : onCancel} footer={
       <>
         <button type="button" className="adm-modal-cancel" onClick={onCancel} disabled={busy}>Cancel</button>
         <button type="button" className={`adm-add-product${danger ? ' danger' : ''}`} onClick={onConfirm} disabled={busy}>{busy ? 'Working…' : confirmLabel}</button>

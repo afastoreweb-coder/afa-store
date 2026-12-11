@@ -1,5 +1,35 @@
-node_modules
-dist
+node_modules/
+dist/
+
+# Environment files
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Supabase temporary files
+supabase/.temp/
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Local admin review and backup files
+admin-accounts-review.txt
+admin-pin-review.txt
+manage-admin-accounts-backup.ts
+manage-admin-pin-backup.ts
+
+# Database backup exports
+supabase/migrations/afa-store-backup.sql
+supabase/migrations/production-public-schema.sql
+
+.vscode/
+
+# Local setup documents
+ADMIN-ACCOUNT-MANAGEMENT-SETUP.md
+ADMIN-PIN-SETUP.md
+ADMIN-SECURITY-STEP5.md
+ADMIN-SECURITY-STEP6.md
+ADMIN-SECURITY-SUPABASE-PRECHECK.md
+
+# TypeScript build cache
+*.tsbuildinfo

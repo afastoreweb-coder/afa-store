@@ -345,64 +345,57 @@
     filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 18px rgba(var(--ac-rgb), 0.18));
 }
 
-/* Tablet */
-@media (max-width: 1000px) {
+/* Tablet: heading + form left, benefits in a row beneath, product art on the right (never under the text) */
+@media (min-width: 701px) and (max-width: 1100px) {
+    .newsletter { padding-inline: max(24px, env(safe-area-inset-left)); }
     .newsletter-panel {
-        grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
-        padding: clamp(22px, 4vw, 34px) 0 clamp(22px, 4vw, 34px) clamp(22px, 4vw, 34px);
+        grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+        grid-template-rows: repeat(4, auto) 1fr;
+        column-gap: clamp(8px, 2vw, 20px);
+        align-items: start;
+        min-height: 0;
+        padding: clamp(28px, 4.4vw, 40px) clamp(24px, 4vw, 36px);
     }
-
-    .newsletter-benefits li {
-        gap: 8px;
-        padding: 0 9px;
+    .newsletter-copy { display: contents; }
+    .newsletter-copy > * { grid-column: 1; min-width: 0; }
+    .newsletter-title { font-size: clamp(24px, 3.4vw, 32px); }
+    .newsletter-form { max-width: none; flex-wrap: wrap; }
+    .newsletter-field { flex: 1 1 260px; }
+    .newsletter-btn { flex: 1 1 150px; }
+    .newsletter-benefits {
+        grid-column: 1 / -1; grid-row: 5;
+        margin-top: clamp(20px, 3vw, 28px);
+        padding-top: clamp(18px, 2.6vw, 24px);
+        border-top: 1px solid var(--bd);
     }
-
-    .newsletter-benefit-icon svg {
-        width: 18px;
-        height: 18px;
-    }
+    .newsletter-benefits li { flex: 1 1 0; padding: 0 12px; }
+    .newsletter-benefit-text strong { font-size: 15px; }
+    .newsletter-benefit-text span { font-size: 13px; }
+    .newsletter-visual { grid-column: 2; grid-row: 1 / 5; align-self: stretch; min-height: 280px; }
+    .newsletter-arc { left: 70%; top: 62%; }
 }
-/* Mobile: stack, drop the picture, stack the benefits */
-@media (max-width: 760px) {
+/* Phone: stack everything, hide the artwork so nothing overlaps the text or the form */
+@media (max-width: 700px) {
+    .newsletter { padding-inline: max(16px, env(safe-area-inset-left)); padding-top: 36px; }
     .newsletter-panel {
         grid-template-columns: minmax(0, 1fr);
         min-height: 0;
-        padding: clamp(24px, 6vw, 36px) clamp(18px, 5vw, 28px);
+        padding: clamp(24px, 6vw, 32px) clamp(18px, 5vw, 26px);
     }
-
-    .newsletter-copy {
-        padding-right: 0;
-    }
-
-    .newsletter-title {
-        font-size: clamp(22px, 6vw, 30px);
-    }
-
-    .newsletter-visual, .newsletter-arc {
-        display: none;
-    }
-
-    .newsletter-form {
-        flex-direction: column;
-    }
-
-    .newsletter-btn {
-        width: 100%;
-    }
-
-    .newsletter-benefits {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 16px;
-    }
-
-        .newsletter-benefits li, .newsletter-benefits li:last-child {
-            padding: 0;
-        }
-
-            .newsletter-benefits li + li {
-                border-left: 0;
-            }
+    .newsletter-copy { padding-right: 0; }
+    .newsletter-title { font-size: clamp(22px, 6vw, 28px); max-width: none; }
+    .newsletter-visual, .newsletter-arc { display: none; }
+    .newsletter-glow::after { display: none; }
+    .newsletter-form { flex-direction: column; }
+    .newsletter-input { min-height: 52px; }
+    .newsletter-input input { font-size: 16px; } /* 16px stops iOS zooming into the field */
+    .newsletter-btn { width: 100%; min-height: 52px; }
+    .newsletter-benefits { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 22px; }
+    .newsletter-benefits li, .newsletter-benefits li:last-child { padding: 0; }
+    .newsletter-benefits li + li { border-left: 0; }
+    .newsletter-benefit-icon { width: 44px; height: 44px; }
+    .newsletter-benefit-text strong { font-size: 15px; }
+    .newsletter-benefit-text span { font-size: 13.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

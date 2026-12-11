@@ -32,7 +32,7 @@ export default function StockStatusCard({ inStock, lowStock, outOfStock }: Props
           <svg viewBox="0 0 160 160" role="img" aria-label={hasData ? rows.map((r) => `${r.label}: ${r.value}`).join(', ') : 'No stock data available'}>
             <circle cx="80" cy="80" r={R} fill="none" stroke="#202326" strokeWidth="14" />
             {segs.map((s) => (
-              <circle key={s.key} cx="80" cy="80" r={R} fill="none" stroke={s.color} strokeWidth="14"
+              <circle key={s.key} className="adm-seg" cx="80" cy="80" r={R} fill="none" stroke={s.color} strokeWidth="14"
                 strokeDasharray={`${s.len} ${C - s.len}`} strokeDashoffset={-s.offset} transform="rotate(-90 80 80)" />
             ))}
           </svg>

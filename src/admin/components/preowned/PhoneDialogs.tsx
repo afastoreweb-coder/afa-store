@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Star, Trash2, Upload } from 'lucide-react'
 import { Dialog } from '../products/ConfirmDialog'
+import SafeImage from '../SafeImage'
 import { statusLabel } from '../products/categoryMeta'
 import { formatLkr } from '../../format'
 import { PHONE_CONDITIONS } from '../../types/preOwned'
 import type { AdminPhone, PhonePatch } from '../../types/preOwned'
-import type { ImageDraft } from '../../services/preOwnedService'
+import type { ImageDraft, VideoChange } from '../../services/preOwnedService'
+import VideoField from './VideoField'
 import { newKey } from '../../types/products'
 
 export type EditMode = 'details' | 'battery' | 'condition' | 'price' | 'stock'
@@ -101,7 +103,7 @@ export function PhoneDetailsDialog({ phone, onClose, onEdit }: { phone: AdminPho
       </>
     }>
       <div className="adm-detail-top">
-        {phone.images[0] ? <img src={phone.images[0].src} alt="" /> : <span className="adm-detail-noimg" aria-hidden="true" />}
+        <SafeImage src={phone.images[0]?.src} fallback={<span className="adm-detail-noimg" aria-hidden="true" />} />
         <div><h3>{phone.name}</h3><p>{[phone.storage, phone.color].filter(Boolean).join(' · ')}</p></div>
       </div>
       <dl className="adm-detail-grid">
@@ -110,22 +112,35 @@ export function PhoneDetailsDialog({ phone, onClose, onEdit }: { phone: AdminPho
         {row('Original price', phone.previous_price_lkr === null ? null : formatLkr(phone.previous_price_lkr))}
         {row('Battery health', phone.battery_health === null ? null : `${phone.battery_health}%`)}
         {row('Condition', phone.physical_condition)}
+        {row('Warranty', phone.warranty)}
+        {row('SIM type', phone.sim)}
         {row('Stock', phone.stock_quantity === null ? null : String(phone.stock_quantity))}
         {row('Availability', phone.availability === 'in_stock' ? 'In stock' : phone.availability === 'sold' ? 'Sold' : 'Reserved')}
         {row('Status', statusLabel(phone.status))}
       </dl>
+      {phone.description && <p className="adm-form-hint" style={{ whiteSpace: 'pre-line' }}>{phone.description}</p>}
       {phone.images.length > 1 && <div className="adm-images">{phone.images.map((i, n) => <figure key={`${i.src}${n}`} className="adm-image-tile"><img src={i.src} alt="" /></figure>)}</div>}
     </Dialog>
   )
 }
 
-export function PhoneImagesDialog({ phone, busy, onSave, onCancel }: { phone: AdminPhone; busy: boolean; onSave: (images: ImageDraft[]) => void; onCancel: () => void }) {
+export function PhoneImagesDialog({ phone, busy, onSave, onCancel }: { phone: AdminPhone; busy: boolean; onSave: (images: ImageDraft[], video: VideoChange) => void; onCancel: () => void }) {
+  const [video, setVideo] = useState<{ kind: 'keep' } | { kind: 'remove' } | { kind: 'set'; file: File; src: string }>({ kind: 'keep' })
   const [images, setImages] = useState<ImageDraft[]>(() => phone.images.map((i) => ({ key: newKey(), src: i.src, label: i.label })))
   const [error, setError] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
   const ref = useRef(images)
   ref.current = images
-  useEffect(() => () => { ref.current.forEach((i) => { if (i.file) URL.revokeObjectURL(i.src) }) }, [])
+  const videoRef = useRef(video)
+  videoRef.current = video
+  useEffect(() => () => { ref.current.forEach((i) => { if (i.file) URL.revokeObjectURL(i.src) }); if (videoRef.current.kind === 'set') URL.revokeObjectURL(videoRef.current.src) }, [])
+
+  const dropPending = () => { if (videoRef.current.kind === 'set') URL.revokeObjectURL(videoRef.current.src) }
+  const pickVideo = (file: File) => { dropPending(); setVideo({ kind: 'set', file, src: URL.createObjectURL(file) }) }
+  // Removing a video that was only just picked goes back to what is saved; removing the saved one marks it for deletion.
+  const removeVideo = () => { dropPending(); setVideo(phone.video_url ? { kind: 'remove' } : { kind: 'keep' }) }
+  const shownVideo = video.kind === 'set' ? video.src : video.kind === 'remove' ? null : phone.video_url
+  const change: VideoChange = video.kind === 'set' ? { kind: 'set', file: video.file } : video.kind === 'remove' ? { kind: 'remove' } : { kind: 'keep' }
 
   const add = (files: FileList | null) => {
     if (!files) return
@@ -146,10 +161,10 @@ export function PhoneImagesDialog({ phone, busy, onSave, onCancel }: { phone: Ad
   const remove = (key: string) => setImages((s) => { const g = s.find((i) => i.key === key); if (g?.file) URL.revokeObjectURL(g.src); return s.filter((i) => i.key !== key) })
 
   return (
-    <Dialog title={`Manage images — ${phone.name}`} wide onClose={onCancel} footer={
+    <Dialog title={`Manage images & video — ${phone.name}`} wide onClose={onCancel} footer={
       <>
         <button type="button" className="adm-modal-cancel" onClick={onCancel} disabled={busy}>Cancel</button>
-        <button type="button" className="adm-add-product" onClick={() => onSave(images)} disabled={busy}>{busy ? 'Saving…' : 'Save images'}</button>
+        <button type="button" className="adm-add-product" onClick={() => onSave(images, change)} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
       </>
     }>
       <div className="adm-images">
@@ -170,6 +185,8 @@ export function PhoneImagesDialog({ phone, busy, onSave, onCancel }: { phone: Ad
       </div>
       <p className="adm-form-hint">The first image is the main photo. Use the star to choose another and the arrows to reorder.</p>
       {error && <p className="adm-field-error" role="alert">{error}</p>}
+      <h3 className="adm-po-sub">Product video (optional)</h3>
+      <VideoField src={shownVideo} onPick={pickVideo} onRemove={removeVideo} disabled={busy} />
     </Dialog>
   )
 }

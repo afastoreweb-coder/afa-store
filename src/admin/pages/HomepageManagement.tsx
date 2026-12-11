@@ -4,6 +4,8 @@ import AdminLayout from '../components/AdminLayout'
 import AdminGate from '../components/AdminGate'
 import { deleteCustomerPoster, EMPTY_CUSTOMER_DETAILS, listAllCustomerPosters, replaceCustomerPoster, REVIEW_NAME_MAX, REVIEW_TEXT_MAX, updateCustomerDetails, updateCustomerPoster, uploadCustomerPoster, validateCustomerDetails, type CustomerDetails, type CustomerPoster } from '../../data/customerPosters'
 import HappyCustomers from '../../components/HappyCustomers'
+import ConfirmDialog from '../components/products/ConfirmDialog'
+import { deletionMessage } from '../services/contentDeletion'
 import '../admin.css'
 import './homepage-management.css'
 
@@ -41,6 +43,7 @@ function Manager() {
   const [showOrbitPreview, setShowOrbitPreview] = useState(false)
   const [newDetails, setNewDetails] = useState<CustomerDetails>(EMPTY_CUSTOMER_DETAILS)
   const [editing, setEditing] = useState<CustomerPoster | null>(null)
+  const [deleteFor, setDeleteFor] = useState<CustomerPoster | null>(null)
   const [editDetails, setEditDetails] = useState<CustomerDetails>(EMPTY_CUSTOMER_DETAILS)
   const published = items.filter((p) => p.is_published).length
 
@@ -81,6 +84,22 @@ function Manager() {
     if (problem) { setNotice({ kind: 'error', text: problem }); return }
     await run(() => updateCustomerDetails(editing.id, editDetails), 'Customer details saved.')
     setEditing(null)
+  }
+  const confirmDeletePoster = async () => {
+    const poster = deleteFor
+    if (!poster || busy) return // a second click while the first deletion runs does nothing
+    setBusy(true); setNotice(null)
+    try {
+      const result = await deleteCustomerPoster(poster.id)
+      setItems((list) => list.filter((x) => x.id !== poster.id)) // the record is gone: update the screen immediately
+      setDeleteFor(null)
+      const message = deletionMessage('The poster', result)
+      setNotice({ kind: message.ok ? 'ok' : 'error', text: message.text })
+      await load()
+    } catch (e) {
+      setDeleteFor(null)
+      setNotice({ kind: 'error', text: `The poster was not deleted. ${e instanceof Error ? e.message : 'Something went wrong.'}` })
+    } finally { setBusy(false) }
   }
   const replace = async (poster: CustomerPoster, f: File) => {
     try { validate(f) } catch (e) { setNotice({ kind: 'error', text: e instanceof Error ? e.message : 'Invalid file.' }); return }
@@ -127,10 +146,14 @@ function Manager() {
             <button title="Preview" onClick={() => setPreview(p)}><Eye size={16}/></button>
             <label title="Replace image" className="afa-icon-label"><Replace size={16}/><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(e) => { const f=e.target.files?.[0]; if(f) void replace(p,f); e.currentTarget.value='' }} /></label>
             <button title={p.is_published ? 'Unpublish' : 'Publish'} onClick={() => void publish(p)} disabled={busy}>{p.is_published ? <EyeOff size={16}/> : <Eye size={16}/>}</button>
-            <button title="Delete poster" className="danger" disabled={busy} onClick={() => { if(window.confirm('Permanently delete this poster?')) void run(() => deleteCustomerPoster(p.id,p.image_path),'Poster deleted.') }}><Trash2 size={16}/></button>
+            <button title="Delete poster" className="danger" disabled={busy} onClick={() => setDeleteFor(p)}><Trash2 size={16}/></button>
           </div>
         </article>)}</div>
       </>}
+      {deleteFor && <ConfirmDialog title="Delete customer poster" confirmLabel="Delete poster" danger busy={busy} onConfirm={() => void confirmDeletePoster()} onCancel={() => setDeleteFor(null)}>
+        <p>Permanently delete the customer poster{deleteFor.customer_name ? <> from <b>{deleteFor.customer_name}</b></> : ''}? This cannot be undone.</p>
+        <p>It is removed from the homepage and the database (including the customer name, review and rating), and its image file is deleted from Supabase Storage unless another record still uses it.</p>
+      </ConfirmDialog>}
       {preview && <div className="afa-poster-modal" role="dialog" aria-modal="true" aria-label="Poster preview" onClick={() => setPreview(null)}><button onClick={() => setPreview(null)}>Close</button><img src={preview.image_url} alt="Full customer poster preview" onClick={(e) => e.stopPropagation()}/></div>}
       {editing && <div className="afa-poster-modal" role="dialog" aria-modal="true" aria-label="Edit customer details" onClick={() => !busy && setEditing(null)}>
         <form className="afa-poster-edit" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); void saveEdit() }}>

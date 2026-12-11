@@ -1,0 +1,91 @@
+/* Load LAST: in main.tsx, after './styles/afa.css'. */
+:root { --m-ease: cubic-bezier(0.22, 0.8, 0.2, 1); }
+
+/* ---------- Page transition: keep the floating-navbar hero rule working with the wrapper ---------- */
+.navbar:has(+ .page-wrap > main > .hero) { margin-bottom: -68px; }
+
+/* ---------- Scroll progress bar ---------- */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, var(--ac), #f1d77a);
+  box-shadow: 0 0 10px rgba(var(--ac-rgb), 0.6);
+  pointer-events: none;
+}
+
+/* ---------- 3. Card hover: lift, gold edge glow, slow image zoom (iPhone / Mac / iPad / ... and Pre-Owned cards) ---------- */
+.ip-card, .po-card {
+  transition: transform 0.35s var(--m-ease), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.ip-card:hover, .ip-card:focus-within,
+.po-card:hover, .po-card:focus-within {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--ac) 65%, var(--glass-bd, var(--bd)));
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(var(--ac-rgb), 0.22), 0 0 28px rgba(var(--ac-rgb), 0.2);
+}
+.ip-media, .po-media { overflow: hidden; }
+.ip-img, .po-img { transition: transform 0.7s var(--m-ease); }
+.ip-card:hover .ip-img, .po-card:hover .po-img { transform: scale(1.07); }
+
+/* ---------- Navbar: pill gets deeper + gold-edged after you scroll; links draw a gold underline ---------- */
+.navbar::before {
+  transition: background 0.25s ease, border-color 0.3s ease, box-shadow 0.3s ease, inset 0.3s var(--m-ease);
+}
+.navbar.is-scrolled::before {
+  inset: 6px clamp(16px, 3vw, 44px);
+  border-color: color-mix(in srgb, var(--ac) 35%, var(--glass-bd));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38), inset 0 1px 0 var(--glass-hi);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+}
+.nav-links a:not(.active):not(.nav-menu-link) {
+  background: linear-gradient(var(--ac), var(--ac)) no-repeat 50% 100% / 0 2px;
+  transition: color 0.2s ease, background-size 0.3s var(--m-ease);
+}
+.nav-links a:not(.active):not(.nav-menu-link):hover { background-size: 100% 2px; }
+
+/* ---------- Buttons: soft light sweep on hover (uses a background layer, so layout is untouched) ---------- */
+.primary-btn, .hero-text .primary-btn, .signup-btn {
+  background-image: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.42) 50%, transparent 70%);
+  background-size: 260% 100%;
+  background-position: 160% 0;
+  background-repeat: no-repeat;
+  transition: transform 0.25s var(--m-ease), box-shadow 0.25s ease, background-color 0.25s ease,
+              color 0.25s ease, filter 0.25s ease, background-position 0.9s ease;
+}
+.primary-btn:hover, .hero-text .primary-btn:hover, .signup-btn:hover { background-position: -60% 0; }
+
+/* ---------- Wishlist heart: burst of gold dots + heartbeat (played only when something is saved) ---------- */
+.po-round { position: relative; } /* the Pre-Owned detail heart is not positioned by default */
+.ip-heart::before, .po-heart::before, .po-round::before {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+  color: var(--ac); background: currentColor; opacity: 0; pointer-events: none;
+  box-shadow: 0 -26px, 18px -18px, 26px 0, 18px 18px, 0 26px, -18px 18px, -26px 0, -18px -18px;
+}
+.ip-heart.is-bursting::before, .po-heart.is-bursting::before, .po-round.is-bursting::before {
+  animation: heart-burst 0.6s ease-out;
+}
+.ip-heart.is-bursting svg, .po-heart.is-bursting svg, .po-round.is-bursting svg, .pd-save.is-bursting svg {
+  animation: heart-beat 0.75s ease-in-out;
+}
+@keyframes heart-burst {
+  0% { opacity: 1; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+@keyframes heart-beat {
+  0% { transform: scale(1); }
+  14% { transform: scale(1.35); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.22); }
+  70% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ip-card, .po-card, .ip-img, .po-img, .navbar::before, .nav-links a,
+  .primary-btn, .hero-text .primary-btn, .signup-btn { transition: none !important; }
+  .ip-card:hover, .ip-card:focus-within, .po-card:hover, .po-card:focus-within,
+  .ip-card:hover .ip-img, .po-card:hover .po-img { transform: none; }
+  .scroll-progress { display: none; }
+  .is-bursting::before, .is-bursting svg { animation: none !important; }
+}

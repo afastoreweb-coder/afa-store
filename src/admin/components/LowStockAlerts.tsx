@@ -2,6 +2,7 @@ import { ArrowRight, CircleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { LowStockItem } from '../types/dashboard'
 import ProductThumb from './ProductThumb'
+import SafeImage from './SafeImage'
 import '../stock.css'
 
 interface Props { items: LowStockItem[]; total?: number | null; error?: string }
@@ -18,7 +19,7 @@ export default function LowStockAlerts({ items, total = null, error }: Props) {
         {items.map((it) => (
           <li key={it.productId}>
             <Link className="adm-st-dash-row" to="/admin/stock?tab=alerts" aria-label={`${it.name}: ${it.condition === 'out_of_stock' ? 'out of stock' : `${it.remaining} left`}`}>
-              <span className="adm-low-thumb">{it.image ? <img src={it.image} alt="" width={50} height={50} loading="lazy" style={{ objectFit: 'contain' }} /> : <ProductThumb kind={it.thumb} size={50} />}</span>
+              <span className="adm-low-thumb"><SafeImage src={it.image} style={{ objectFit: 'contain', width: 50, height: 50 }} fallback={<ProductThumb kind={it.thumb} size={50} />} /></span>
               <div className="adm-low-text">
                 <strong>{it.name}</strong>
                 <span>{it.variant || `Threshold: ${it.threshold}`}</span>

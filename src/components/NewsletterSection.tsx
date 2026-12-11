@@ -181,7 +181,11 @@ export default function NewsletterSection({
             alt={imageAlt}
             decoding="async"
             draggable={false}
-            onError={() => console.error(`[NewsletterSection] Image failed to load: ${imageSrc}. Put the file in public/products/.`)}
+            onError={(e) => {
+              // Hide the broken image so its alt text never shows as stray text on the card.
+              e.currentTarget.style.visibility = 'hidden'
+              console.error(`[NewsletterSection] Image failed to load: ${imageSrc}. Put the file in public/products/.`)
+            }}
           />
         </div>
       </div>

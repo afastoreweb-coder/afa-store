@@ -3,10 +3,10 @@
 
 .po-page {
     --po-bg: #050505;
-    --po-gold: #d9a52e;
-    --po-gold-hi: #ffd45c;
-    --po-gold-grad: linear-gradient(180deg, #ffd45c 0%, #d9a52e 100%);
-    --po-line: rgba(217, 165, 46, 0.26);
+    --po-gold: #d4af37;
+    --po-gold-hi: #e6c75e;
+    --po-gold-grad: var(--po-gold);
+    --po-line: rgba(212, 175, 55, 0.26);
     --po-line-soft: rgba(255, 255, 255, 0.1);
     --po-glass: rgba(255, 255, 255, 0.04);
     --po-text: #ffffff;
@@ -43,7 +43,7 @@
     display: inline-block;
     padding: 4px 14px;
     border-radius: 999px;
-    background: linear-gradient(180deg, #f3bf4c, #c8922a);
+    background: var(--po-gold);
     color: #1b1200;
     font-size: 13px;
     font-weight: 700;
@@ -65,7 +65,7 @@
     }
 
         .po-hero h1 span {
-            background: linear-gradient(180deg, #ffe08a 0%, #d9a52e 70%);
+            background: var(--po-gold);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -109,7 +109,7 @@
 
     .po-search:focus-within, .po-filter:focus-within {
         border-color: var(--po-gold);
-        box-shadow: 0 0 0 3px rgba(217, 165, 46, 0.18);
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
     }
 
     .po-search input {
@@ -222,8 +222,8 @@
     .po-view.is-active {
         color: var(--po-gold-hi);
         border-color: var(--po-gold);
-        background: rgba(217, 165, 46, 0.12);
-        box-shadow: 0 0 14px rgba(217, 165, 46, 0.25);
+        background: rgba(212, 175, 55, 0.12);
+        box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
     }
 
     .po-view:focus-visible, .po-round:focus-visible, .po-heart:focus-visible, .po-wa:focus-visible, .po-go:focus-visible,
@@ -244,7 +244,7 @@
 }
 
     .po-clear:hover {
-        background: rgba(217, 165, 46, 0.12);
+        background: rgba(212, 175, 55, 0.12);
     }
 
 /* ---------------------------------------------------------------- cards */
@@ -266,8 +266,8 @@
     overflow: hidden;
     border-radius: 22px;
     border: 1px solid var(--po-line);
-    background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(217, 165, 46, 0.07), transparent 70%), linear-gradient(180deg, #101010 0%, #070707 100%);
-    box-shadow: 0 0 34px rgba(217, 165, 46, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(212, 175, 55, 0.07), transparent 70%), linear-gradient(180deg, #101010 0%, #070707 100%);
+    box-shadow: 0 0 34px rgba(212, 175, 55, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     transition: transform 0.3s ease, border-color 0.3s, box-shadow 0.3s;
 }
 
@@ -280,14 +280,14 @@
         height: 1px;
         background: linear-gradient(90deg, transparent, var(--po-gold), transparent);
         opacity: 0.7;
-        box-shadow: 0 0 18px 2px rgba(217, 165, 46, 0.5);
+        box-shadow: 0 0 18px 2px rgba(212, 175, 55, 0.5);
         pointer-events: none;
     }
 
     .po-card:hover, .po-card:focus-within {
         transform: translateY(-3px);
-        border-color: rgba(255, 212, 92, 0.55);
-        box-shadow: 0 0 44px rgba(217, 165, 46, 0.16);
+        border-color: rgba(230, 199, 94, 0.55);
+        box-shadow: 0 0 44px rgba(212, 175, 55, 0.16);
     }
 
 .po-media {
@@ -322,7 +322,7 @@
     z-index: 2;
     padding: 3px 13px;
     border-radius: 999px;
-    background: linear-gradient(180deg, #f3bf4c, #c8922a);
+    background: var(--po-gold);
     color: #1b1200;
     font-size: 12.5px;
     font-weight: 700;
@@ -363,8 +363,11 @@
         border-color: var(--po-line-soft);
     }
 
-    .po-heart.is-saved {
-        color: var(--po-gold-hi);
+    .po-heart.is-saved,
+    .po-heart.is-saved:hover {
+        color: #ff303d;
+        border-color: transparent;
+        background: transparent;
     }
 
         .po-heart.is-saved svg, .po-round.is-saved svg {
@@ -447,59 +450,19 @@
     font-weight: 800;
     line-height: 1.1;
     color: var(--po-gold-hi);
-    background: linear-gradient(180deg, #ffe08a, #d9a52e);
+    background: var(--po-gold);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 .po-facts {
-    display: grid;
-    grid-template-columns: 1.08fr 1fr auto;
+    display: flex;
+    justify-content: flex-end;
     gap: 10px;
     margin-top: auto;
     align-items: center;
 }
-
-.po-fact {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    padding: 7px 10px;
-    border-radius: 12px;
-    border: 1px solid var(--po-line-soft);
-    background: rgba(255, 255, 255, 0.035);
-}
-
-    .po-fact svg {
-        flex: none;
-        width: 24px;
-        height: 24px;
-        color: var(--po-gold);
-    }
-
-    .po-fact span {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-    }
-
-    .po-fact small {
-        font-size: 11px;
-        color: #d6d2c6;
-        line-height: 1.25;
-        white-space: nowrap;
-    }
-
-    .po-fact b {
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
 
 .po-go {
     position: relative;
@@ -510,19 +473,15 @@
     height: 44px;
     border-radius: 10px;
     border: 1.5px solid var(--po-gold);
-    background: rgba(217, 165, 46, 0.06);
+    background: rgba(212, 175, 55, 0.06);
     color: var(--po-gold-hi);
     transition: background 0.2s, transform 0.2s;
 }
 
     .po-go:hover {
-        background: rgba(217, 165, 46, 0.22);
+        background: rgba(212, 175, 55, 0.22);
         transform: translateX(2px);
     }
-
-.po-facts:has(.po-fact:only-of-type) {
-    grid-template-columns: 1fr auto;
-}
 
 .po-card--list {
     flex-direction: row;
@@ -586,9 +545,9 @@
 
 .po-btn--gold {
     border: 0;
-    background: linear-gradient(180deg, #ffd980 0%, #e2ab38 55%, #c58f24 100%);
+    background: var(--po-gold);
     color: #1b1200;
-    box-shadow: 0 0 26px rgba(217, 165, 46, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 26px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .po-btn--ghost {
@@ -598,7 +557,7 @@
 }
 
     .po-btn--ghost:hover {
-        background: rgba(217, 165, 46, 0.1);
+        background: rgba(212, 175, 55, 0.1);
     }
 
     .po-btn--ghost svg {
@@ -694,8 +653,8 @@
     }
 
     .po-thumb.is-active {
-        border: 2px solid var(--po-gold-hi);
-        box-shadow: 0 0 16px rgba(255, 212, 92, 0.35);
+        border: 1px solid var(--po-gold);
+        box-shadow: none;
     }
 
 .po-stage {
@@ -705,10 +664,14 @@
     min-height: clamp(360px, 44vw, 540px);
     padding: 24px;
     border-radius: 20px;
-    border: 1px solid var(--po-line);
-    background: radial-gradient(ellipse 60% 22% at 20% 100%, rgba(217, 165, 46, 0.3), transparent 70%), radial-gradient(ellipse 50% 40% at 50% 50%, rgba(217, 165, 46, 0.1), transparent 70%), linear-gradient(180deg, #0d0d0d, #050505);
-    box-shadow: 0 0 40px rgba(217, 165, 46, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: radial-gradient(ellipse 70% 55% at 50% 58%, rgba(212, 175, 55, 0.04), transparent 70%), linear-gradient(180deg, #0d0d0d, #050505);
     overflow: hidden;
+    transition: border-color 0.3s ease;
+}
+
+.po-stage:hover {
+    border-color: rgba(212, 175, 55, 0.5);
 }
 
 .po-stage-img {
@@ -717,7 +680,7 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.75));
+    filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.5));
 }
 
 .po-zoom {
@@ -781,9 +744,10 @@
         color: var(--po-gold-hi);
     }
 
-    .po-round.is-saved {
-        color: var(--po-gold-hi);
-        border-color: var(--po-gold);
+    .po-round.is-saved, .po-round.is-saved:hover {
+        color: #ff303d;
+        border-color: transparent;
+        background: transparent;
     }
 
 .po-priceline {
@@ -798,7 +762,7 @@
         font-size: clamp(30px, 3.4vw, 36px);
         font-weight: 800;
         line-height: 1.1;
-        background: linear-gradient(180deg, #ffe08a, #d9a52e);
+        background: var(--po-gold);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
@@ -812,7 +776,7 @@
     .po-priceline em {
         padding: 3px 14px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #f3bf4c, #c8922a);
+        background: var(--po-gold);
         color: #1b1200;
         font-size: 15px;
         font-weight: 800;
@@ -832,7 +796,7 @@
     padding: 8px 12px;
     border-radius: 10px;
     border: 1px solid var(--po-line);
-    background: rgba(217, 165, 46, 0.08);
+    background: rgba(212, 175, 55, 0.08);
     font-size: 14px;
 }
 
@@ -932,10 +896,9 @@
     }
 
     .po-tab.is-active {
-        background: linear-gradient(180deg, #ffd980, #d9a52e);
+        background: var(--po-gold);
         color: #1b1200;
         font-weight: 700;
-        box-shadow: 0 0 16px rgba(217, 165, 46, 0.3);
     }
 
 .po-panel {
@@ -1237,16 +1200,6 @@
     }
 }
 
-@media (max-width: 400px) {
-    .po-fact {
-        padding: 7px 10px;
-    }
-
-        .po-fact svg {
-            display: none;
-        }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .po-card, .po-btn, .po-go, .po-wa {
         transition: none;
@@ -1255,4 +1208,353 @@
         .po-card:hover, .po-card:focus-within, .po-btn:hover {
             transform: none;
         }
+}
+
+/* ---------------------------------------------------------------- product video (pre-owned detail gallery only) */
+.po-thumb--video {
+    position: relative;
+    padding: 0;
+}
+
+    .po-thumb--video video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.5;
+        pointer-events: none;
+        background: #080808;
+    }
+
+.po-thumb-play {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--po-gold);
+    background: rgba(0, 0, 0, 0.6);
+    color: var(--po-gold-hi);
+}
+
+    .po-thumb-play svg {
+        margin-left: 1px;
+    }
+
+.po-video-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--po-line);
+    background: rgba(0, 0, 0, 0.72);
+    color: var(--po-gold-hi);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.po-stage-video {
+    width: 100%;
+    height: clamp(320px, 40vw, 500px);
+    object-fit: contain;
+    border-radius: 12px;
+    background: #000;
+}
+
+.po-fade {
+    animation: po-fade-in 0.28s ease;
+}
+
+@keyframes po-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .po-fade { animation: none; }
+}
+
+/* ---------------------------------------------------------------- product page redesign (pre-owned detail only)
+   Solid near-black surfaces, gold reserved for the label, selected thumbnail, price and primary action. */
+.po-page--detail {
+    --po-bg: #080808;
+    --po-surface: #0e0e0e;
+    --po-border: rgba(255, 255, 255, 0.12);
+}
+
+.po-page--detail .po-stage {
+    border: 1px solid var(--po-border);
+    background: var(--po-surface);
+}
+
+    .po-page--detail .po-stage:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+.po-page--detail .po-stage-img {
+    filter: none;
+}
+
+.po-page--detail .po-thumb {
+    border: 1px solid var(--po-border);
+    background: var(--po-surface);
+}
+
+    .po-page--detail .po-thumb.is-active {
+        border-color: var(--po-gold);
+    }
+
+.po-info .po-pill {
+    padding: 3px 12px;
+    border: 1px solid var(--po-line);
+    background: transparent;
+    color: var(--po-gold-hi);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.po-info .po-sub--lg {
+    margin-top: 8px;
+}
+
+.po-info .po-priceline {
+    margin: 0;
+}
+
+    .po-info .po-priceline b {
+        background: none;
+        -webkit-text-fill-color: currentColor;
+        color: var(--po-gold);
+    }
+
+    .po-info .po-priceline em {
+        background: transparent;
+        border: 1px solid var(--po-line);
+        color: var(--po-gold-hi);
+        font-weight: 600;
+    }
+
+/* Availability indicator (detail page only): one static pill, colours per variant through CSS variables. No glow, no animation.
+   Uses its own class so it never inherits the absolutely positioned card badge (.po-status). */
+.po-pricerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 36px;
+    margin: 18px 0 26px;
+}
+
+    .po-pricerow .po-priceline {
+        margin: 0;
+    }
+
+.po-avail {
+    --st-bg: #121212;
+    --st-border: rgba(255, 255, 255, 0.14);
+    --st-text: var(--po-muted);
+    --st-dot: #7c776a;
+    --st-glow: transparent;
+    --st-ripple: transparent;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 16px 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--st-border);
+    background: var(--st-bg);
+    color: var(--st-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* Thin divider between the price and the pill, as in the reference */
+.po-pricerow .po-avail::before {
+    content: "";
+    position: absolute;
+    left: -18px;
+    top: 50%;
+    width: 1px;
+    height: 28px;
+    transform: translateY(-50%);
+    background: var(--po-line);
+}
+
+.po-avail--available {
+    --st-bg: #06180e;
+    --st-border: rgba(34, 197, 94, 0.3);
+    --st-text: #4ade80;
+    --st-dot: #22c55e;
+    --st-glow: rgba(34, 197, 94, 0.55);
+    --st-ripple: rgba(34, 197, 94, 0.5);
+}
+
+.po-avail--sold {
+    --st-bg: #1a0808;
+    --st-border: rgba(239, 68, 68, 0.3);
+    --st-text: #f87171;
+    --st-dot: #ef4444;
+    --st-glow: rgba(239, 68, 68, 0.55);
+    --st-ripple: rgba(239, 68, 68, 0.5);
+}
+
+/* Positioned wrapper: holds the stationary dot and the ripple pseudo-element */
+.po-avail-dot {
+    position: relative;
+    flex: none;
+    width: 10px;
+    height: 10px;
+}
+
+.po-avail-core {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 50%;
+    background: var(--st-dot);
+}
+
+@media (max-width: 520px) {
+    .po-pricerow {
+        gap: 12px 16px;
+    }
+
+        .po-pricerow .po-avail::before {
+            display: none;
+        }
+}
+
+/* Key Highlights + Description */
+.po-section {
+    margin: 0 0 28px;
+}
+
+    .po-section h2 {
+        margin: 0 0 12px;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: #fff;
+    }
+
+.po-highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+    .po-highlights li {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        padding: 14px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--po-border);
+        background: var(--po-surface);
+    }
+
+    .po-highlights small {
+        font-size: 12.5px;
+        line-height: 1.3;
+        color: var(--po-muted);
+    }
+
+    .po-highlights b {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+.po-info .po-desc {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #d9d5c8;
+    white-space: pre-line;
+}
+
+/* Battery Health card: the only animated element on the page. The count and the bar width are driven together from one value. */
+.po-highlights li.po-battery {
+    gap: 6px;
+}
+
+.po-battery-track {
+    display: block;
+    width: 100%;
+    height: 6px;
+    margin-top: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.po-battery-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #22c55e;
+}
+
+/* Action buttons: equal height, flat, no glow. Scoped so the catalogue buttons are untouched. */
+.po-cta {
+    gap: 12px;
+}
+
+    .po-cta .po-btn {
+        min-height: 54px;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+
+    .po-cta .po-btn--gold {
+        box-shadow: none;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+        .po-cta .po-btn--gold:hover {
+            background: var(--po-gold-hi);
+        }
+
+    .po-cta .po-btn--ghost {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: #0e0e0e;
+        transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+
+        .po-cta .po-btn--ghost:hover {
+            border-color: var(--po-gold);
+            background: #161616;
+        }
+
+@media (max-width: 720px) {
+    .po-highlights {
+        gap: 10px;
+    }
+
+        .po-highlights li {
+            padding: 12px 14px;
+        }
+
+    .po-cta .po-btn {
+        min-height: 54px;
+    }
 }

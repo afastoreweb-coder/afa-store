@@ -1,4 +1,6 @@
 import { requireSupabase } from '../lib/supabase'
+import { deleteContent, releaseMedia } from '../admin/services/contentDeletion'
+import type { DeletionResult } from '../admin/services/contentDeletion'
 
 export const CUSTOMER_POSTER_BUCKET = 'customer-posters'
 const TABLE = 'homepage_customer_posters'
@@ -115,7 +117,7 @@ export async function replaceCustomerPoster(id: string, oldPath: string, file: F
   if (uploadError) throw uploadError
   const { error } = await supabase.from(TABLE).update({ image_path: path }).eq('id', id)
   if (error) { await supabase.storage.from(CUSTOMER_POSTER_BUCKET).remove([path]); throw error }
-  if (oldPath) await supabase.storage.from(CUSTOMER_POSTER_BUCKET).remove([oldPath])
+  if (oldPath) await releaseMedia([{ value: oldPath, bucket: CUSTOMER_POSTER_BUCKET }])
 }
 
 export async function updateCustomerPoster(id: string, patch: Partial<Pick<CustomerPoster, 'display_order' | 'is_published'>>): Promise<void> {
@@ -136,12 +138,7 @@ export async function updateCustomerDetails(id: string, details: CustomerDetails
   if (!data || data.length !== 1) throw new Error('The poster could not be updated. It may have been removed, or this account may not have permission.')
 }
 
-export async function deleteCustomerPoster(id: string, path: string): Promise<void> {
-  const supabase = requireSupabase()
-  const { error } = await supabase.from(TABLE).delete().eq('id', id)
-  if (error) throw error
-  if (path) {
-    const { error: storageError } = await supabase.storage.from(CUSTOMER_POSTER_BUCKET).remove([path])
-    if (storageError) console.error('Poster row deleted, but storage cleanup failed:', storageError.message)
-  }
+/** Permanent delete through the secure Edge Function: the poster row and its image file (unless another record still uses it). */
+export async function deleteCustomerPoster(id: string): Promise<DeletionResult> {
+  return deleteContent('customer_poster', id)
 }

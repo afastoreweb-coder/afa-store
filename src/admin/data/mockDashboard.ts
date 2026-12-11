@@ -43,8 +43,9 @@ export const mockDashboardOverview: DashboardOverviewData = {
     { saleId: 'S-1041', productName: 'AirPods Pro (2nd Gen)', details: 'USB-C', quantity: 2, sellingPriceLkr: 89_000, totalLkr: 178_000, saleDate: '2026-11-29', thumb: 'earbuds' },
   ],
   lowStockItems: [
-    { productId: 'p-iphone-16', name: 'iPhone 16', variant: '128 GB • Black', remaining: 2, thumb: 'phone' },
-    { productId: 'p-ipad-air-m2', name: 'iPad Air (M2)', variant: '256 GB • Blue', remaining: 1, thumb: 'tablet' },
-    { productId: 'p-magsafe', name: 'MagSafe Charger', variant: 'Wireless • White', remaining: 2, thumb: 'charger' },
+    { productId: 'p-iphone-16', name: 'iPhone 16', variant: '128 GB • Black', remaining: 2, threshold: 5, condition: 'low_stock', image: null, thumb: 'phone' },
+    { productId: 'p-ipad-air-m2', name: 'iPad Air (M2)', variant: '256 GB • Blue', remaining: 1, threshold: 5, condition: 'low_stock', image: null, thumb: 'tablet' },
+    { productId: 'p-magsafe', name: 'MagSafe Charger', variant: 'Wireless • White', remaining: 2, threshold: 5, condition: 'low_stock', image: null, thumb: 'charger' },
   ],
+  activeAlertCount: 3,
 }

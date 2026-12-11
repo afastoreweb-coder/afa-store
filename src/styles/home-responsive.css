@@ -1,0 +1,67 @@
+/* =========================================================
+   Home page: phone and tablet layout (<= 1100px only).
+   Desktop (>= 1101px) is not affected by anything in this file.
+   Imported last in pages/Home.tsx so it wins the cascade.
+========================================================= */
+
+/* ---------- Phone hero: text left, one phone right ---------- */
+@media (max-width: 700px) {
+  main .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    height: auto; min-height: 0;
+    padding: calc(78px + env(safe-area-inset-top, 0px)) 0 64px;
+    overflow: hidden;
+  }
+  main .hero .hero-text { grid-column: 1; grid-row: 1; padding: 0 0 0 max(16px, env(safe-area-inset-left)); min-width: 0; }
+  main .hero .hero-text .eyebrow { font-size: 10.5px; letter-spacing: 0.16em; }
+  main .hero .hero-text h1 { font-size: clamp(27px, 8vw, 32px); line-height: 1.06; }
+  main .hero .hero-text .desc { font-size: 13px; line-height: 1.5; max-width: 22em; }
+  main .hero .hero-text .hero-actions { flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 8px; }
+  main .hero .hero-text .primary-btn,
+  main .hero .hero-text .secondary-btn { width: 100%; max-width: 188px; min-height: 44px; padding: 0 14px; font-size: 14px; justify-content: center; white-space: nowrap; }
+  main .hero .stage {
+    grid-column: 2; grid-row: 1; margin-top: 0;
+    height: 320px; --h: min(250px, 88cqh); --w: calc(var(--h) / 2.05);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 24%);
+  }
+}
+
+/* ---------- Phone: category tiles become one swipe row ---------- */
+@media (max-width: 700px) {
+  main .aps__tiles {
+    display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity;
+    margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  main .aps__tiles::-webkit-scrollbar { display: none; }
+  main .aps__tile { flex: 0 0 92px; min-height: 96px; padding: 8px 4px 10px; border-radius: 14px; scroll-snap-align: start; }
+  main .aps__tile-img { height: 56px; }
+  main .aps__tile-name { font-size: 12px; }
+}
+
+/* ---------- Pre-owned: two cards on phones, three on tablets ---------- */
+@media (max-width: 699px) {
+  main .pohs__heading { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  main .pohs__heading h2 { font-size: 22px; }
+  main .pohs__track { gap: 12px; }
+  main .pohs__slide { flex: 0 0 calc((100% - 12px) / 2); }
+  main .pohs__card { min-height: 290px; padding: 10px; }
+  main .pohs__image-link { height: 150px; }
+  main .pohs__whatsapp { top: 118px; }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  main .pohs__slide { flex-basis: calc((100% - 32px) / 3); }
+}
+
+/* ---------- Newsletter: benefits in three columns on phones ---------- */
+@media (max-width: 700px) {
+  main .newsletter-benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  main .newsletter-benefits li { flex-direction: column; text-align: center; gap: 6px; padding: 0; }
+  main .newsletter-benefits li + li { border-left: 0; }
+  main .newsletter-benefit-icon { width: 40px; height: 40px; }
+  main .newsletter-benefit-text strong { font-size: 12.5px; }
+  main .newsletter-benefit-text span { font-size: 11px; }
+}

@@ -1,12 +1,14 @@
 
 import { DATA_MODE, type DataMode } from '../config/dataMode'
 import { requireSupabase } from '../lib/supabase'
+import { productGallery, resolveImageUrl } from '../lib/productImages'
 import type { Banner } from '../types/catalogue'
 import type { HeroPhone } from './heroPhones'
 import type { IPhoneModel, IPhoneColour, ModelType } from './iphones'
 import { localCatalogue } from './local/localCatalogue'
 import type { MacColour, MacFamily, MacModel } from './macs'
 import type { Product } from './products'
+import { specificationLabel } from '../lib/specLabels'
 
 export interface CatalogueData {
   iphones: IPhoneModel[]
@@ -46,6 +48,8 @@ type DbProduct = {
   id: string
   name: string
   slug: string
+  model_number?: string | null
+  short_description?: string | null
   category: string
   listing_type: string
   model_type: string | null
@@ -55,6 +59,8 @@ type DbProduct = {
   main_image_url: string | null
   /** gallery written by the admin Products page (list of image URLs) */
   images?: unknown
+  /** optional admin-configured highlights (JSON list); only read when the column exists */
+  highlights?: unknown
   is_published: boolean
 }
 
@@ -87,6 +93,10 @@ type DbSpecs = {
   display: unknown
   camera: unknown
   performance: unknown
+  /** optional admin-configured highlights (JSON list); only read when the column exists */
+  highlights?: unknown
+  /** admin-managed specification list [{ label, value, visible }] in display order; only read when the column exists */
+  spec_items?: unknown
 }
 type DbHeroSlot = {
   id: string
@@ -99,6 +109,20 @@ type DbHeroSlot = {
 
 const BUCKET = import.meta.env.VITE_SUPABASE_RENDER_BUCKET || 'product-images'
 
+/** Product images (products.main_image_url / images, product_colors images): one shared resolver, '' when there is no usable image. */
+const productImage = (value: unknown): string => resolveImageUrl(value) ?? ''
+
+/**
+ * Image for one colour of a product. With several colours, the colour's own image comes first. A product with a single
+ * (or no) colour row shows the product's main image first, so a main image changed in the admin is what customers see.
+ * `fallback` is what to use when neither exists (gallery[index] or the main image, depending on the category).
+ */
+function colourPicture(c: DbColour | undefined, colourCount: number, main: string, fallback: string): string {
+  const own = c ? productImage(c.front_image_url) || productImage(c.back_image_url) : ''
+  return colourCount <= 1 ? main || own || fallback : own || fallback
+}
+
+/** Used for banners and hero slots, which keep their original behaviour. */
 function imageUrl(value: string | null | undefined): string {
   if (!value) return ''
   if (/^https?:\/\//i.test(value)) return value
@@ -208,19 +232,17 @@ function mapIPhone(
   variants: DbVariant[],
   specs?: DbSpecs,
 ): IPhoneModel {
+ const gallery = productGallery(row)
  const modelColours: IPhoneColour[] = [...colours]
   .sort((a, b) => a.sort_order - b.sort_order)
   .map((c) => ({
     name: c.color_name,
     family: c.colour_family,
     swatch: colourHex(c.color_name, c.color_hex),
-    file:
-      imageUrl(c.front_image_url) ||
-      imageUrl(c.back_image_url) ||
-      imageUrl(row.main_image_url),
+    file: colourPicture(c, colours.length, gallery[0] ?? '', gallery[0] ?? ''),
   }))
 
-  const mainImage = imageUrl(row.main_image_url)
+  const mainImage = gallery[0] ?? ''
   if (modelColours.length === 0 && mainImage) {
     modelColours.push({
       name: 'Default',
@@ -243,11 +265,16 @@ function mapIPhone(
     type: (row.model_type || 'standard') as ModelType,
     price,
     isNew: row.listing_type === 'new',
-    headline: row.description || row.name,
+    headline: row.short_description || row.name,
+    description: row.description || undefined,
+    modelNumber: row.model_number || undefined,
     display: getDisplayHighlight(specs?.display),
     chip: getChipHighlight(specs?.performance),
     camera: getCameraHighlight(specs?.camera),
     colours: modelColours,
+    images: gallery,
+    specItems: detailSpecItems(specs, modelVariants),
+    highlights: parseHighlights(specs?.highlights) ?? parseHighlights(row.highlights),
     defaultColour: modelColours[0]?.name || '',
     detailPath: `/iphones/${row.slug}`,
   }
@@ -277,11 +304,6 @@ function formatStorage(gb: number): string {
   return gb >= 1024 && gb % 1024 === 0 ? `${gb / 1024} TB` : `${gb} GB`
 }
 
-function galleryUrls(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((u): u is string => typeof u === 'string' && u.trim() !== '')
-    : []
-}
 
 /**
  * Mac catalogue record -> the existing MacModel the Mac page already renders.
@@ -299,15 +321,15 @@ function mapMac(
   specs?: DbSpecs,
 ): MacModel {
   const availableVariants = variants.filter((v) => v.is_available)
-  const gallery = galleryUrls(row.images)
-  const mainImage = imageUrl(row.main_image_url) || imageUrl(gallery[0])
+  const gallery = productGallery(row)
+  const mainImage = gallery[0] ?? ''
 
   let modelColours: MacColour[] = [...colours]
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map((c) => ({
+    .map((c, index) => ({
       name: c.color_name,
       swatch: colourHex(c.color_name, c.color_hex),
-      file: imageUrl(c.front_image_url) || imageUrl(c.back_image_url) || mainImage,
+      file: colourPicture(c, colours.length, mainImage, gallery[index] || mainImage),
     }))
 
   if (modelColours.length === 0) {
@@ -321,7 +343,7 @@ function mapMac(
     modelColours = names.map((name, index) => ({
       name,
       swatch: colourHex(name, null),
-      file: imageUrl(gallery[index]) || mainImage,
+      file: gallery[index] || mainImage,
     }))
   }
 
@@ -353,8 +375,13 @@ function mapMac(
     memory: specValue(performance, 'memory'),
     storage: storageOptions.join(', ') || specValue(performance, 'storage'),
     price: price !== null && Number.isFinite(price) ? price : null,
-    headline: row.description || row.name,
+    headline: row.short_description || row.name,
+    description: row.description || undefined,
+    modelNumber: row.model_number || undefined,
     colours: modelColours,
+    images: gallery,
+    specItems: detailSpecItems(specs, availableVariants),
+    highlights: parseHighlights(specs?.highlights) ?? parseHighlights(row.highlights),
     detailPath: `/mac/${row.slug}`,
   }
 }
@@ -388,9 +415,10 @@ function mapHeroPhones(
 
       const image =
         imageUrl(slot.image_url) ||
-        imageUrl(selectedColour?.back_image_url) ||
-        imageUrl(selectedColour?.front_image_url) ||
-        imageUrl(product.main_image_url)
+        productImage(selectedColour?.back_image_url) ||
+        productImage(selectedColour?.front_image_url) ||
+        productGallery(product)[0] ||
+        ''
 
       // A hero slot without a usable image should not appear as a broken phone.
       if (!image) return []
@@ -409,10 +437,86 @@ function mapHeroPhones(
     })
 }
 
+function specificationItems(specs?: DbSpecs): { label: string; value: string }[] {
+  if (!specs) return []
+  const result: { label: string; value: string }[] = []
+  for (const groupName of ['display', 'camera', 'performance'] as const) {
+    const group = specs[groupName]
+    if (!group || typeof group !== 'object' || Array.isArray(group)) continue
+    for (const [key, raw] of Object.entries(group as Record<string, unknown>)) {
+      if (raw == null || raw === '') continue
+      const value = Array.isArray(raw) ? raw.join(', ') : String(raw).trim()
+      if (value) result.push({ label: specificationLabel(key), value })
+    }
+  }
+  return result
+}
+
+/** Storage sizes of the available variants, e.g. "256 GB / 512 GB / 1 TB" (empty when no variant has a storage size). */
+function variantStorage(variants: DbVariant[]): string {
+  const sizes = Array.from(new Set(variants.map((v) => Number(v.storage_gb) || 0).filter((gb) => gb > 0))).sort((a, b) => a - b)
+  return sizes.map(formatStorage).filter(Boolean).join(' / ')
+}
+
+/**
+ * Everything the admin has published for the product detail page: the specification rows of `product_specs` plus the
+ * storage options of the available variants (unless the specs already contain a storage row). Nothing is invented.
+ */
+function detailSpecItems(specs: DbSpecs | undefined, variants: DbVariant[]): { label: string; value: string }[] {
+  const managed = managedSpecItems(specs?.spec_items)
+  // The admin's own list wins: only items switched on and filled in are public, in the admin's order.
+  const items = managed ? managed.filter((s) => s.visible && s.value).map(({ label, value }) => ({ label, value })) : specificationItems(specs)
+  const storage = variantStorage(variants)
+  // A Storage row the admin switched off stays off, so check the whole managed list, not just the visible rows.
+  const storageListed = (managed ?? items).some((s) => /storage|capacity/i.test(s.label))
+  if (storage && !storageListed) items.push({ label: 'Storage', value: storage })
+  return items
+}
+
+/** The admin's specification list from `product_specs.spec_items`; undefined when the column is missing or empty (legacy products). */
+function managedSpecItems(raw: unknown): { label: string; value: string; visible: boolean }[] | undefined {
+  let data = raw
+  if (typeof data === 'string') {
+    try { data = JSON.parse(data) } catch { return undefined }
+  }
+  if (!Array.isArray(data) || data.length === 0) return undefined
+  return data.flatMap((item) => {
+    if (!item || typeof item !== 'object') return []
+    const o = item as Record<string, unknown>
+    const label = typeof o.label === 'string' ? o.label.trim() : ''
+    const value = o.value == null ? '' : String(o.value).trim()
+    return label ? [{ label, value, visible: o.visible !== false }] : []
+  })
+}
+
+/**
+ * Highlights saved by the admin as a JSON list: ["Text", ...] or [{ title, text | description, icon, visible }].
+ * Highlights switched off are dropped. undefined = the shop has entered none (the detail page then derives them from the
+ * product's own specifications); [] = the shop entered some but hid them all (nothing is shown).
+ */
+function parseHighlights(raw: unknown): { title: string; text?: string; icon?: string }[] | undefined {
+  let data = raw
+  if (typeof data === 'string') {
+    try { data = JSON.parse(data) } catch { return undefined }
+  }
+  if (!Array.isArray(data) || data.length === 0) return undefined
+  return data.flatMap((item): { title: string; text?: string; icon?: string }[] => {
+    if (typeof item === 'string') return item.trim() ? [{ title: item.trim() }] : []
+    if (!item || typeof item !== 'object') return []
+    const o = item as Record<string, unknown>
+    if (o.visible === false) return []
+    const pick = (...keys: string[]) => keys.map((k) => o[k]).find((v): v is string => typeof v === 'string' && v.trim() !== '')?.trim()
+    const title = pick('title', 'label', 'name')
+    if (!title) return []
+    return [{ title, text: pick('text', 'description', 'detail', 'subtitle'), icon: pick('icon') }]
+  })
+}
+
 function mapGenericProduct(
   row: DbProduct,
   colours: DbColour[],
   variants: DbVariant[],
+  specs?: DbSpecs,
 ): Product {
   const availableVariants = variants.filter((v) => v.is_available)
   const price = availableVariants.length
@@ -420,25 +524,41 @@ function mapGenericProduct(
     : row.starting_price_lkr === null ? null : Number(row.starting_price_lkr)
 
   const kind = row.category as Product['kind']
+  const gallery = productGallery(row)
+  const mainImage = gallery[0] ?? ''
+  const mappedColours = [...colours]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((c, index) => ({
+      name: c.color_name,
+      swatch: colourHex(c.color_name, c.color_hex),
+      image: colourPicture(c, colours.length, mainImage, gallery[index] || mainImage) || null,
+    }))
+
+  // Generic products (Apple Watch, AirPods, iPad and Accessories) may not have colour rows.
+  // Still expose the product's main image/gallery so the public card and detail page can render it.
+  if (mappedColours.length === 0 && (mainImage || gallery.length)) {
+    mappedColours.push({
+      name: 'Default',
+      swatch: '#777777',
+      image: mainImage || gallery[0] || null,
+    })
+  }
 
   return {
     id: row.id,
     kind,
     name: row.name,
-    subtitle: row.description || row.name,
-    price,
+    modelNumber: row.model_number || undefined,
+    subtitle: row.short_description || '',
+    description: row.description || undefined,
+    price: Number.isFinite(price as number) ? price : null,
     isNew: row.listing_type === 'new',
     family: kind,
-    colours: colours.map((c) => ({
-      name: c.color_name,
-      swatch: colourHex(c.color_name, c.color_hex),
-      image:
-      imageUrl(c.back_image_url) ||
-      imageUrl(c.front_image_url) ||
-      imageUrl(row.main_image_url) ||
-  null,
-    })),
-    specs: [],
+    colours: mappedColours,
+    images: gallery,
+    specs: specificationItems(specs),
+    detailSpecs: detailSpecItems(specs, availableVariants),
+    highlights: parseHighlights(specs?.highlights) ?? parseHighlights(row.highlights),
     detailPath: `/${kind}/${row.slug}`,
   }
 }
@@ -523,6 +643,7 @@ async loadCatalogue() {
           p,
           colours.filter((c) => c.product_id === p.id),
           variants.filter((v) => v.product_id === p.id),
+          specs.find((s) => s.product_id === p.id),
         ),
       )
 

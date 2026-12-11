@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, BatteryCharging, Heart, ImageOff, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Heart, ImageOff } from 'lucide-react'
 import { useState } from 'react'
 import WhatsAppLogo from './WhatsAppLogo'
 import { buildPreOwnedWhatsAppUrl, formatLkr, preOwnedPath } from '../lib/preOwned'
@@ -76,22 +76,6 @@ export default function PreOwnedCard({ product: p, saved, onToggleSave, view = '
         <p className="po-price">{formatLkr(p.price_lkr)}</p>
 
         <div className="po-facts">
-          {typeof p.battery_health === 'number' && (
-            <div className="po-fact">
-              <BatteryCharging size={26} strokeWidth={1.6} aria-hidden="true" />
-              <span>
-                <small>Battery Health</small>
-                <b>{p.battery_health}%</b>
-              </span>
-            </div>
-          )}
-          <div className="po-fact">
-            <ShieldCheck size={26} strokeWidth={1.6} aria-hidden="true" />
-            <span>
-              <small>Condition</small>
-              <b>{p.physical_condition}</b>
-            </span>
-          </div>
           <Link to={to} className="po-go" aria-label={`View details of the ${p.name} ${p.storage} ${p.color}`}>
             <ArrowRight size={22} aria-hidden="true" />
           </Link>
