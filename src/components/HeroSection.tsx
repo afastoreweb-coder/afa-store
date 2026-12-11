@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, type Variants } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useCatalogue } from '../data/CatalogueContext'
+import { useHeroPhones } from '../data/heroPhoneImages'
 import { textIn } from '../lib/textMotion'
 import PhoneCarousel from './PhoneCarousel'
 import './MaskLine.css'
@@ -53,7 +54,19 @@ interface HeroProps {
 export default function HeroSection({ ready = true }: HeroProps) {
   // Which phones the hero shows is data (up to five), not code. See src/data/heroPhones.ts and src/data/repository.ts.
   const { heroPhones } = useCatalogue()
-  const n = heroPhones.length
+const heroImages = useHeroPhones()
+
+// Match the five admin positions to the carousel's existing phone order.
+const heroImageKeys = ['center', 'right_1', 'right_2', 'left_2', 'left_1'] as const
+
+// Use admin-uploaded Supabase images when available.
+// Keep the original catalogue image as the fallback.
+const displayHeroPhones = heroPhones.map((phone, index) => ({
+  ...phone,
+  image: heroImages[heroImageKeys[index]] ?? phone.image,
+}))
+
+const n = displayHeroPhones.length
   const [active, setActive] = useState(0)
   const [manualPaused, setManualPaused] = useState(false)
   const [hidden, setHidden] = useState(document.hidden)
@@ -150,7 +163,7 @@ export default function HeroSection({ ready = true }: HeroProps) {
       onMouseLeave={() => { lastEdge.current = null }}
     >
       <PhoneCarousel
-        phones={heroPhones}
+        phones={displayHeroPhones}
         active={active}
         ready={ready}
         onSelect={goTo}
